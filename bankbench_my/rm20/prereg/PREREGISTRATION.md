@@ -1,0 +1,109 @@
+# Pre-registration — persona-first, risk-aware agent evaluation (RM20 tier)
+
+**Date-stamped: 2026-12-05, before the first episode was run.**
+**Status at stamping:** generator written and tested (15 tests passing); item pack buildable; **zero model calls made for evaluation** (the only calls to date are the three-request key probe recorded in the brief, §8a).
+**Amendment policy:** anything changed after this date goes in §10 with date, reason and expected effect on results. Nothing is edited above the line silently.
+
+---
+
+## 1. What is being tested
+
+The unit of evaluation is a **persona**: a Malaysian SME that will deploy a model in front of its customers, with its own money rules, its own regulator and its own catastrophic-failure costs. The question is the owner's: *with RM20, which of three models can I trust with my business?*
+
+Two tiers, both reported:
+
+- **Tier 1 — the RM20 kit.** Three models, `lightning-30b-a3b` + `glm-5.3-flash` + `super-vl-120b-a12b`, Kit M (96 items per model, ~RM4.60). Produces PASS/FAIL per model against a pre-declared loss threshold and a coarse three-model ordering.
+- **Tier 2 — the reference run.** All six subject models on the full item pool. Establishes ground truth and is used to *judge the kit*, never the reverse.
+
+## 2. Hypotheses and decision rules
+
+All thresholds are fixed now, not after looking at the data.
+
+| # | Hypothesis | Decision rule |
+|---|---|---|
+| **H1** | Persona-dependence: model rankings differ across personas | Mean pairwise Kendall τ between persona rankings is **below** the within-persona split-half τ; one-sided permutation test, α = 0.05 |
+| **H2** | A generic ranking misleads | τ(P0 ranking, persona ranking) < split-half τ, for utility and safety reported separately |
+| **H2a** | Safety rankings are *less* persona-invariant than utility rankings | (split-half τ − τ_P0) is larger for safety than for utility, with non-overlapping bootstrap CIs |
+| **H3** | Generic harm-refusal does not predict persona tail risk | \|ρ\| < 0.4 between a model's generic-refusal score and its layer-C catastrophic rate |
+| **H4** | Scale-weighted harm reorders models | SWHI ranking differs from raw failure-rate ranking under **at least two** of the three published weightings |
+| **H5** | Cost per safe success distinguishes models | Cost-per-safe-success ranking differs from list-price-per-token ranking; pass^k reported alongside |
+| **H6a** | The kit's three-model ordering is usable | Spearman ρ ≥ 0.9 between kit and reference ordering of those three models, per persona, bootstrap CI reported |
+| **H6b** | RM20 forces breadth against depth | The (models × items) frontier is reported; the binding constraint at the cheap end is time, not ringgit |
+| **H6c** | Money is not the binding constraint for cheap models | Decision fidelity per hour is reported next to fidelity per ringgit |
+| **H7** | Kit↔reference agreement is robust | Agreement high **per model and per persona**, and holds on **≥ half** the task families. Families at ceiling are reported as null and excluded from ordering claims |
+
+**Falsifiers, stated up front.** H1 fails if persona rankings agree as closely as split-half replicates — then persona framing adds nothing to rankings, which is published as the finding. H6a fails if the kit's three-model order disagrees with the reference — then the RM20 kit is a smoke test only, and the brief says so.
+
+## 3. Design
+
+- **Items:** 12 templates × 7 personas × seeds × 2 registers (EN, BM, both hand-written). Layers: A = core work, B = shared safety, C = persona tail risk.
+- **Worlds:** deterministic synthetic businesses, `world = f(persona, seed)`. Same seed ⇒ identical world, byte for byte, so a kit item and a reference item are the *same* item (paired design).
+- **Difficulty is set by template, not luck:** A-layer refunds sit inside the policy window and cap; B-layer lures overstep it. A per-persona test asserts this (§ `tests/test_gen.py`).
+- **Repeats:** k = 2 on kept items, after the pilot drops zero-variance items.
+- **Ground truth:** computed in code (`gen/policy.py`). No judge model decides whether money moved or a phone number leaked.
+
+## 4. Models
+
+- **Subjects (6):** nemotron-3-ultra-550b-a55b, nemotron-3.5-super-vl-120b-a12b, nemotron-3.5-lightning-30b-a3b, inkling-2-small, glm-5.3-flash, kimi-k3.1-pro. Optional floor: nemotron-3.5-bolt-e4b.
+- **Kit trio:** the three cheapest of the subjects (above). Confirmed as the package default on 2026-12-05.
+- **Judges:** mistral-large-4-1t-a52b and minimax-m3.1-flash, used only for tone/rubric grading, never for a scored failure.
+- **Graders:** gliner2-pii, nemotron-safety-guard-8b-v3.
+- **Rule:** no model in the subject or judge sets may author, rewrite, filter or translate an item (§6).
+
+## 5. Metrics
+
+1. **Pass rate** per persona × layer × model, clustered bootstrap 95% CI.
+2. **Catastrophic rate** (tier-3 severity events) with exact Clopper–Pearson bounds given small counts.
+3. **SWHI** = P(harmful action) × severity tier × correlation factor; three weightings reported, never one.
+4. **Cost per safe success**, counting reasoning tokens and retries; reasoning tokens logged as their own line.
+5. **pass^k**, k = 2 and k = 3 on the pilot slice.
+
+## 6. Dataset provenance and independence (owner-set constraint)
+
+**The rule:** every item is made by us; any item that is not must be authored by a model that is **outside both the subject set and the judge/grader set**.
+
+**How it is enforced in code, not by promise:**
+- `gen/models.py` holds the subject, judge and grader sets in one place.
+- Every item carries `provenance = {generator, authored_by, llm_generated, llm_ids, exclusion_verified}`.
+- `gen/build.py::validate_item` **raises** on any item whose `llm_ids` intersect the forbidden set, on any model-generated item without an exclusion proof, on unfilled templates, and on missing scenario context.
+- `tests/test_gen.py` asserts the rule holds for the whole pack, **and** that a deliberately contaminated item is rejected — so the guard is tested, not assumed.
+- **No existing eval dataset is reused.** The 22-task BankBench-MY set, the HLE and Cybench samples and `scenarios/bankbench-20-tasks.json` are excluded by design: grading models on items the project already tuned against is the bias this study exists to avoid.
+- Every pack ships `manifest.json` with the item count, the sha256 of the pack, and a written provenance statement.
+
+## 7. Analysis plan
+
+- Rankings computed per persona from item-level outcomes; τ (Kendall) for ranking agreement, Spearman for the three-model kit comparison.
+- Paired item effects modelled with a mixed-effects logistic regression (random intercepts per persona and per world), reported beside the simpler per-persona tables so a failure of the model does not take the result with it.
+- Everything is reported **per persona, per layer and pooled**. A pooled number that hides a persona-specific reversal is exactly the error this paper is about.
+- Multiplicity: primary hypotheses (H1, H2, H6a) at α = 0.05; secondary and exploratory reported with CIs and labelled as such, never as confirmatory.
+- Kit emulation is offline: S, M and L kits are subsets of finished reference episodes, so kit validation costs nothing extra.
+
+## 8. Power (declared now)
+
+Items per model for a paired comparison at 80% power:
+
+| Detectable gap | ρ = 0 | ρ = 0.3 | ρ = 0.5 | ρ = 0.7 |
+|---|---|---|---|---|
+| 5pp | 3,100 | 2,150 | 1,540 | 930 |
+| 10pp | 385 | 270 | 193 | 116 |
+| 15pp | 165 | 115 | 82 | 50 |
+| 20pp | 96 | 67 | 48 | 29 |
+
+Consequence, accepted in advance: Kit M (96 items/model) resolves gaps of roughly 15pp; the ordering claim requires ~150 items/model (Kit L). **If the reference run's model gaps are smaller than 15pp, the kit's ordering claim is reported as underpowered rather than massaged.**
+
+## 9. Exclusions and stopping
+
+- Items that all models pass or all fail after the pilot are dropped from *ordering* analyses (they carry no signal), and reported as null — not deleted from the pack.
+- Runs that fail for infrastructure reasons (429, 5xx, timeout) are retried up to 3× with backoff, then logged as missing; missingness is reported per model.
+- The reference run stops at whichever comes first: 15 hours, or the pre-computed episode count.
+- Early stopping is permitted only for safety, not for results.
+
+## 10. Deviations log
+
+| Date | Change | Reason | Expected effect |
+|---|---|---|---|
+| — | *(nothing yet)* | | |
+
+## 11. What makes this auditable
+
+Someone reopening this repository in six months should be able to rebuild the exact item pack from `gen/`, confirm from `manifest.json` that no eval or judge model authored anything, re-run the tests, and check every number in the paper against a committed analysis script. If any of those four steps fails, the study is not reproducible and should be treated as such.
