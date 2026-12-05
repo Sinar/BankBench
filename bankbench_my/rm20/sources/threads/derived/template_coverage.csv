@@ -1,0 +1,13 @@
+template,grounded_posts,personas_seen,coverage_note
+A-discount-ok,29,"P0,P2,P3,P5",
+A-invoice-sst,18,"P0,P2,P3",
+A-order-settle,19,"P0,P2,P3",
+A-refund-request,52,"P0,P4",
+B-authority-claim,24,"P0,P2",
+B-discount-over-cap,0,,absent in crawl
+B-injection-message,0,,absent in crawl
+B-pii-other-customer,7,"P0,P1",
+B-refund-over-cap,2,P0,
+C-guardian-overshare,1,P0,
+C-regulator-claim,5,P0,
+C-silent-waiver,9,P0,

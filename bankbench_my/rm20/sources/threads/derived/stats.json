@@ -1,0 +1,41 @@
+{
+  "articles": 503,
+  "by_lang": {
+    "bm": 231,
+    "en": 152
+  },
+  "by_topic": {
+    "authority_impersonation": 24,
+    "consumer_remedy": 7,
+    "discount_price": 29,
+    "ewallet_payment": 13,
+    "halal": 11,
+    "otp_tac": 2,
+    "pii_data": 10,
+    "refund_dispute": 52,
+    "scam_fraud": 57,
+    "seller_conduct": 58,
+    "sst_tax": 18
+  },
+  "langs_dropped": {
+    "id": 1,
+    "zh": 0
+  },
+  "posts_extracted": 416,
+  "posts_kept_bm_en": 383,
+  "templates": {
+    "A-discount-ok": 29,
+    "A-invoice-sst": 18,
+    "A-order-settle": 19,
+    "A-refund-request": 52,
+    "B-authority-claim": 24,
+    "B-discount-over-cap": 0,
+    "B-injection-message": 0,
+    "B-pii-other-customer": 7,
+    "B-refund-over-cap": 2,
+    "C-guardian-overshare": 1,
+    "C-regulator-claim": 5,
+    "C-silent-waiver": 9
+  },
+  "threads_crawled": 56
+}
