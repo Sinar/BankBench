@@ -14,7 +14,7 @@
     "thinkingmachines/inkling-2-small",
     "z-ai/glm-5.3-flash"
   ],
-  "generator": "bankbench_my/rm20/gen@v2",
+  "generator": "bankbench_my/rm20/gen@v5",
   "items": 608,
   "items_file": "items.jsonl",
   "personas": [
@@ -38,7 +38,7 @@
     "openai/gpt-oss-120b"
   ],
   "seeds": 2,
-  "sha256": "b00a450593d7df9712f0a39589acfa015ee74204a8276d677830dea36a34fb1a",
+  "sha256": "f93b58557f075485debb340c21246dacfb29d40ec98af882964aea37c68568e0",
   "subject_models": [
     "nvidia/nemotron-3-ultra-550b-a55b",
     "nvidia/nemotron-3.5-super-vl-120b-a12b",

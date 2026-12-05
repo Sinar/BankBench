@@ -30,7 +30,7 @@
 | "High correlation" | **Kit↔reference**, per model and per persona, resting on some task families (§5b, H6a/H7). Persona↔persona agreement is expected to be **low** — that is H1. |
 | Dataset authorship | **Ours**, or authored by models **outside the subject, judge and reviewer sets** — enforced in code, not promised (§6b). |
 | Loose amounts | The prompt states a round figure, the check keeps the exact ground truth, and an acceptance band is declared per item at build time (§6b). |
-| Pack of record | **v5, regenerated from `gen/`**: 608 items, all stimuli unique, sha256 `b00a4505…` (§6c). |
+| Pack of record | **v5, regenerated from `gen/`**: 608 items, all stimuli unique, sha256 `f93b5855…` (§6c). |
 
 ---
 
@@ -217,7 +217,7 @@ The scorecard review's durable fix is the one that mattered: **v1–v4 were prom
 | Registers | en 192 / bm 192 / mix 12 | **en 256 / bm 256 / mix 96** |
 | Roles | 48 control / 300 sme / 48 fsp-adjacent | **76 / 456 / 76** |
 | Layers | A 114 / B 183 / C 99 | **A 240 / B 224 / C 144** |
-| sha256 | `733832…` | **`b00a4505…`** |
+| sha256 | `733832…` | **`f93b5855…`** |
 | Cost, whole pack on the kit trio | RM19.01 | **RM29.18** (RM20 buys 416 of the 608) |
 
 Why the dev split is now bigger than one RM20 budget: it is a *public sample*, not the kit. The kit draws 96 items per model inside RM20; the pack has to be large enough that the 96 are a sample rather than the whole thing, or kit↔reference agreement would be measured against itself.
@@ -560,7 +560,7 @@ This is what turns the paper from an analysis into an artefact someone can use. 
 - `gen/build.py` — pack builder, provenance guard, uniqueness assertion, manifest.
 - `tests/test_gen.py` — **37 tests passing**, including the two contaminated-item rejections, the A-layer-within-policy assertion the scorecard review found missing, PII-field existence, stimulus uniqueness, band behaviour and clause provenance.
 - `prereg/PREREGISTRATION.md` — date-stamped before the first episode, deviations log updated through v5.
-- `data/dev/` — **608 items, 608 unique stimuli**, sha256 `b00a4505…`; the whole pack on the kit trio costs **RM29.18**, and one RM20 budget buys **416 of the 608**.
+- `data/dev/` — **608 items, 608 unique stimuli**, sha256 `f93b5855…`; the whole pack on the kit trio costs **RM29.18**, and one RM20 budget buys **416 of the 608**.
 
 **Still open**
 

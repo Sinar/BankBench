@@ -155,7 +155,7 @@ part of that merge.
 
 ### v5, and why the dev split is now bigger than one RM20 budget
 
-608 items, 608 unique stimuli, sha `b00a4505…`, A 240 / B 224 / C 144,
+608 items, 608 unique stimuli, sha `f93b5855…`, A 240 / B 224 / C 144,
 en 256 / bm 256 / mix 96, roles 76 / 456 / 76, 37 tests passing, rebuild byte for
 byte. Whole pack on the kit trio: **RM29.18**; one RM20 budget buys **416 of
 608**.
@@ -168,7 +168,7 @@ against itself. The pack has to be big enough that the kit draws a sample from i
 
 Hour-zero gates, in order, none of them optional:
 
-1. `python3 -m gen.build` reproduces `b00a4505…` from a clean worktree; the pack of record is a build artifact.
+1. `python3 -m gen.build` reproduces `f93b5855…` from a clean worktree; the pack of record is a build artifact.
 2. 100% of items pass `validate_item` **and** `policy.check` — no prose-only item, no unscorable item billed to the run.
 3. Effective N is reported next to raw N and the two are equal; duplicates fail the build, not the analysis.
 4. Every scored item's citation traces to a clause in `rules.yaml`; the 314 `TAG` items are reported as audit-pending, not as grounded.

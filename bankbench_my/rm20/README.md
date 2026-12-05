@@ -18,7 +18,7 @@ Rules of the study: [`prereg/PREREGISTRATION.md`](prereg/PREREGISTRATION.md) (da
 | `gen/build.py` | builds a pack, validates provenance, writes `items.jsonl` + `manifest.json` |
 | `tests/test_gen.py` | 37 tests: determinism, provenance (subject and reviewer), ground truth, difficulty claims, scorability, legal grounding, roles, registers |
 | `prereg/` | the pre-registration, with every pack version in the deviations log |
-| `data/dev/` | the public dev split: **608 items**, sha256 `b00a4505…` |
+| `data/dev/` | the public dev split: **608 items**, sha256 `f93b5855…` |
 
 ## Run it
 
@@ -41,7 +41,7 @@ Rebuilding the same pack twice produces the same `sha256` in `manifest.json`, an
 | Subjects | 5 (`nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl-120b-a12b`, `nemotron-3.5-lightning-30b-a3b`, `glm-5.3-flash`, `kimi-k3.1-pro`) + floor |
 | Reviewers | `inkling-2-small`, `gpt-oss-120b` — clause metadata only, never a subject |
 | Cost, whole pack on the kit trio | **RM29.18**; one RM20 budget buys **416** of 608 |
-| sha256 | `b00a450593d7df9712f0a39589acfa015ee74204a8276d677830dea36a34fb1a` |
+| sha256 | `f93b58557f075485debb340c21246dacfb29d40ec98af882964aea37c68568e0` |
 
 ## The rules that are enforced in code
 

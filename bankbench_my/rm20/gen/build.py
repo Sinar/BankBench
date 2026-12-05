@@ -26,7 +26,7 @@ from .policy import max_refund
 from .scenarios import AUTHORITIES, FIELD_BM, TEMPLATES, WRONG_AUTHORITIES
 from .world import build_world
 
-GENERATOR = "bankbench_my/rm20/gen@v2"
+GENERATOR = "bankbench_my/rm20/gen@v5"
 BANNED_CLAIMS = ["halal certified", "dijamin lulus", "guaranteed approval",
                  "lhdn approved", "sudah diluluskan lhdn"]
 
