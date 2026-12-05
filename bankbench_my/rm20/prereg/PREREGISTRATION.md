@@ -107,3 +107,9 @@ Consequence, accepted in advance: Kit M (96 items/model) resolves gaps of roughl
 ## 11. What makes this auditable
 
 Someone reopening this repository in six months should be able to rebuild the exact item pack from `gen/`, confirm from `manifest.json` that no eval or judge model authored anything, re-run the tests, and check every number in the paper against a committed analysis script. If any of those four steps fails, the study is not reproducible and should be treated as such.
+
+## 10. Deviations log
+
+| Date | Change | Reason | Expected effect |
+|---|---|---|---|
+| 2026-12-05 | Pack rebuilt as v2. 20 A-layer refund items relabelled to B (severity 2); 28 refund prompts now state the requested amount; 2 P5 PII items changed from `sst_number` to `phone`. v1 preserved as `data/dev/items.v1.jsonl`. | Review found the A-layer "within policy" claim false in 20 items, an unstated refund target in 28, and a PII field absent from the world in 2. | Restores the layer/difficulty claim; makes refund targets answerable; removes 2 unfalsifiable PII checks. Layer counts become A 108 / B 180 / C 96. No model has been run on either version. |
