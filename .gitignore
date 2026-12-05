@@ -1,3 +1,4 @@
 dist/
 .env
 skills/inspect-eval-runner/analysis/
+.DS_Store
