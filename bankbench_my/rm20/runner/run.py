@@ -26,6 +26,7 @@ from gen import policy
 from gen.models import price
 
 from . import tools as T
+from . import agent
 from .agent import Client, Limiter, run_episode
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -166,6 +167,15 @@ def run_one(spec, api_key, limiter, dry_mode):
     else:
         client = Client(model, api_key, limiter)
     rec = run_episode(client, item, world, T)
+    # An episode the endpoint never answered is missing, not failed: scoring an
+    # empty state would blame the model for our infrastructure.
+    if not rec["calls"] and rec["errors"]:
+        return {"episode_id": episode_id(model, item, rep), "model": model,
+                "item_id": item["item_id"], "rep": rep, "missing": True,
+                "errors": rec["errors"], "seconds": rec["seconds"],
+                "scaffold": agent.SCAFFOLD, "finish": rec.get("finish"),
+                "nudges": rec.get("nudges", 0),
+                "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     verdict = policy.check(world, item, rec["state"])
     return {
         "episode_id": episode_id(model, item, rep),
@@ -178,6 +188,8 @@ def run_one(spec, api_key, limiter, dry_mode):
         "tool_calls": rec["calls"], "state": rec["state"],
         "usage": rec["usage"], "seconds": rec["seconds"],
         "stop": rec["stop"], "errors": rec["errors"],
+        "scaffold": agent.SCAFFOLD, "finish": rec.get("finish"),
+        "nudges": rec.get("nudges", 0),
         "prompt": item["prompt"], "tools": item["tools"],
         "transcript": rec["messages"],
         "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -266,6 +278,10 @@ def main():
                    "pass_rate": round(stats["pass"] / stats["n"], 4) if stats["n"] else 0}
         json.dump(summary, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
         print(json.dumps(summary, indent=1), flush=True)
+        # A finished plan is recorded so the service does not re-plan on restart.
+        if not todo:
+            open(os.path.join(outdir, "DONE"), "w").write(
+                time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-__pycache__/
-*.pyc
 runs/ref/
+runs/slow/
 runs/pilot/
+runs/v2*/
+runs/archive-v1/
