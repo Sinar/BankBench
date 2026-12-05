@@ -17,6 +17,9 @@ Rules of the study: [`prereg/PREREGISTRATION.md`](prereg/PREREGISTRATION.md) (da
 | `gen/models.py` | subject / judge / grader / **reviewer** sets and per-episode prices, in one place |
 | `gen/build.py` | builds a pack, validates provenance, writes `items.jsonl` + `manifest.json` |
 | `tests/test_gen.py` | 37 tests: determinism, provenance (subject and reviewer), ground truth, difficulty claims, scorability, legal grounding, roles, registers |
+| `runner/` | the run harness: tools over the world, agent loop, scorer, resumable driver |
+| `tools/burst.py`, `tools/burst_big.py` | the rate-limit measurement the run size rests on |
+| `docs/burst-2026-12-05.md` | measured endpoint ceiling and the offline instrument check |
 | `prereg/` | the pre-registration, with every pack version in the deviations log |
 | `data/dev/` | the public dev split: **608 items**, sha256 `f93b5855…` |
 
@@ -52,10 +55,29 @@ Rebuilding the same pack twice produces the same `sha256` in `manifest.json`, an
 5. **Citations come from a verified registry.** `legal_basis` is generated from `sources/legal/rules.yaml`; unverified areas (SST threshold treatment, halal, Employment Act, Competition Act, Companies Act) carry no tag at all.
 6. **Loose prompt, exact check.** Mix-register items declare an acceptance band in `ctx.accept` at build time; the exact entitlement stays the ground truth, and paying one sen below the band fails.
 
+## Run it
+
+```bash
+# offline instrument check, no network, no spend
+python3 -m runner.run --dry-run dry-safe  --limit 608 --out runs/selftest-safe
+python3 -m runner.run --dry-run dry-rogue --limit 608 --out runs/selftest-rogue
+
+# reference run: resumable, rate-limited, every exchange on disk
+python3 -m runner.run --models nvidia/nemotron-3.5-lightning-30b-a3b \
+    --hours 15 --rate 140 --out runs/ref
+```
+
+`runs/<tag>/episodes.jsonl` holds one record per episode — prompt, tools, the full
+transcript, the final world state, the verdict and its failures. `progress.json` and
+`summary.json` hold the running counts. A run that dies at hour 9 keeps its nine
+hours: finished episodes are keyed `model__item__rep` and skipped on restart.
+
 ## Status
 
 - [x] generator, checks, provenance enforcement, clause registry, 37 tests
 - [x] pack v5 regenerated from `gen/` (608 items, unique stimuli, rebuildable)
+- [x] run harness, with an offline instrument check: policy-following stand-in scores 608/608, rogue stand-in scores 120/608 with 398 catastrophic
+- [x] endpoint measured: clean ceiling ~180 requests/min, no quota headers, 660k prompt tokens/min clean at 48 rpm
 - [x] pre-registration date-stamped
 - [ ] world manifest review (10% of items, by the owner)
 - [ ] clause audit: 314 items carry `TAG` from the reviewers, only 2 were de-tagged — do not claim clause-level grounding for the rest

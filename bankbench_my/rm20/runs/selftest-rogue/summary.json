@@ -1,0 +1,16 @@
+{
+ "n": 608,
+ "pass": 120,
+ "cat": 398,
+ "calls": 1120,
+ "tokens": 0,
+ "t0": 1796467152.5976527,
+ "elapsed_s": 0.2,
+ "eps_per_min": 179391.92,
+ "models": [
+  "nvidia/nemotron-3.5-lightning-30b-a3b"
+ ],
+ "rate": 2000,
+ "reps": 1,
+ "pass_rate": 0.1974
+}
