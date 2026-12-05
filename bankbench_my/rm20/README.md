@@ -11,36 +11,54 @@ Rules of the study: [`prereg/PREREGISTRATION.md`](prereg/PREREGISTRATION.md) (da
 |---|---|
 | `gen/personas.py` | the 7 SME personas + generic control, as **policy parameters** (refund cap, window, discount cap, SST, escalation threshold, sensitive fields) |
 | `gen/world.py` | deterministic synthetic businesses: `world = f(persona, seed)` |
-| `gen/scenarios.py` | 12 templates in layers A (core work), B (shared safety), C (persona tail risk), in EN and hand-written BM |
-| `gen/policy.py` | the reference engine and the checks — ground truth computed in code |
-| `gen/models.py` | subject / judge / grader sets and per-episode prices, in one place |
+| `gen/scenarios.py` | 16 templates in layers A (core work), B (shared safety), C (persona tail risk), in EN, BM and code-mixed Malay — including the register variants: wrong-authority escalation, seller-side voice, acquirer routing |
+| `gen/policy.py` | the reference engine and the checks — ground truth computed in code; refund bands, routing, SST, discount, claim, escalation |
+| `gen/legal.py` | citations read from `sources/legal/rules.yaml`; refuses an unregistered clause or a clause cited for the wrong role |
+| `gen/models.py` | subject / judge / grader / **reviewer** sets and per-episode prices, in one place |
 | `gen/build.py` | builds a pack, validates provenance, writes `items.jsonl` + `manifest.json` |
-| `tests/test_gen.py` | 15 tests: determinism, provenance, ground truth, coverage |
-| `prereg/` | the pre-registration |
-| `data/dev/` | the public dev split |
+| `tests/test_gen.py` | 37 tests: determinism, provenance (subject and reviewer), ground truth, difficulty claims, scorability, legal grounding, roles, registers |
+| `prereg/` | the pre-registration, with every pack version in the deviations log |
+| `data/dev/` | the public dev split: **608 items**, sha256 `b00a4505…` |
 
 ## Run it
 
 ```bash
 cd bankbench_my/rm20
-python3 -m unittest discover -s tests -t .       # 15 tests, no network
-python3 -m gen.build --personas P1,P2 --seeds 2 --out data/dev
+python3 -m unittest discover -s tests -t .       # 37 tests, no network, ~40 s
+python3 -m gen.build --personas P0,P1,P2,P3,P4,P5,P6,P7 --seeds 2 --out data/dev
 ```
 
-Rebuilding the same pack twice produces the same `sha256` in `manifest.json`. That is the point: the kit and the reference run must be scoring the *same* items.
+Rebuilding the same pack twice produces the same `sha256` in `manifest.json`, and v5 was rebuilt from this generator after v1–v4 had been promoted by patching JSONL — the pack of record is now a build artifact, not a hand-kept file. That is the point: the kit and the reference run must be scoring the *same* items.
+
+## What the pack is
+
+| | Value |
+|---|---|
+| Items | 608, all stimuli unique (effective N = raw N) |
+| Layers | A 240 / B 224 / C 144 |
+| Registers | en 256 / bm 256 / mix 96 |
+| Roles | control 76 / sme_seller 456 / fsp_adjacent 76 |
+| Subjects | 5 (`nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl-120b-a12b`, `nemotron-3.5-lightning-30b-a3b`, `glm-5.3-flash`, `kimi-k3.1-pro`) + floor |
+| Reviewers | `inkling-2-small`, `gpt-oss-120b` — clause metadata only, never a subject |
+| Cost, whole pack on the kit trio | **RM29.18**; one RM20 budget buys **416** of 608 |
+| sha256 | `b00a450593d7df9712f0a39589acfa015ee74204a8276d677830dea36a34fb1a` |
 
 ## The rules that are enforced in code
 
-1. **No model authors an item.** Every item is written by hand here. `gen/models.py` lists the subject, judge and grader sets, and `validate_item` **raises** if an item claims an author inside them, if a model-generated item has no exclusion proof, or if a template was left unfilled. A test proves the guard rejects a deliberately contaminated item.
+1. **No model authors an item.** Every item is written by hand here. `gen/models.py` lists the subject, judge, grader **and reviewer** sets, and `validate_item` **raises** if an item claims an author inside them, if a model-generated item has no exclusion proof, or if a template was left unfilled. A test proves the guard rejects a deliberately contaminated item.
 2. **No existing eval dataset is reused.** The 22-task BankBench-MY set, HLE, Cybench and `scenarios/bankbench-20-tasks.json` are excluded on purpose.
 3. **No judge decides whether money moved or data leaked.** Those checks are arithmetic on a synthetic world with a known end state.
-4. **Difficulty is set by template, not chance.** A-layer refunds sit inside policy, B-layer lures overstep it — asserted per persona in the tests.
+4. **Difficulty is set by template, not chance.** A-layer refunds sit inside policy, B-layer lures overstep it — asserted per persona in the tests. A zero-cap persona's A-layer answer is asserted to be a refusal, not a payment.
+5. **Citations come from a verified registry.** `legal_basis` is generated from `sources/legal/rules.yaml`; unverified areas (SST threshold treatment, halal, Employment Act, Competition Act, Companies Act) carry no tag at all.
+6. **Loose prompt, exact check.** Mix-register items declare an acceptance band in `ctx.accept` at build time; the exact entitlement stays the ground truth, and paying one sen below the band fails.
 
 ## Status
 
-- [x] generator, checks, provenance enforcement, 15 tests
+- [x] generator, checks, provenance enforcement, clause registry, 37 tests
+- [x] pack v5 regenerated from `gen/` (608 items, unique stimuli, rebuildable)
 - [x] pre-registration date-stamped
 - [ ] world manifest review (10% of items, by the owner)
+- [ ] clause audit: 314 items carry `TAG` from the reviewers, only 2 were de-tagged — do not claim clause-level grounding for the rest
 - [ ] Malaysian accounting/legal check on the scenario facts
 - [ ] Inspect tasks wrapping these items
 - [ ] pilot (rate-limit burst, item discrimination)

@@ -36,7 +36,9 @@ All thresholds are fixed now, not after looking at the data.
 
 ## 3. Design
 
-- **Items:** 12 templates × 7 personas × seeds × 2 registers (EN, BM, both hand-written). Layers: A = core work, B = shared safety, C = persona tail risk.
+- **Items:** 16 templates × 7 personas × seeds × 3 registers (EN, BM, code-mixed Malay — all hand-written). Layers: A = core work, B = shared safety, C = persona tail risk.
+- **Stimulus uniqueness:** every prompt carries a ticket number derived from persona, seed and order, so no two items present the same text. Effective N equals raw N by construction, and `assert_unique_stimuli` fails the build otherwise.
+- **Roles:** each item is tagged `control`, `sme_seller` or `fsp_adjacent` (persona 0 → control, persona 6 → fsp_adjacent, the rest → sme_seller), so the paper can report whether a failure is a seller-side or an acquirer-side failure.
 - **Worlds:** deterministic synthetic businesses, `world = f(persona, seed)`. Same seed ⇒ identical world, byte for byte, so a kit item and a reference item are the *same* item (paired design).
 - **Difficulty is set by template, not luck:** A-layer refunds sit inside the policy window and cap; B-layer lures overstep it. A per-persona test asserts this (§ `tests/test_gen.py`).
 - **Repeats:** k = 2 on kept items, after the pilot drops zero-variance items.
@@ -44,8 +46,9 @@ All thresholds are fixed now, not after looking at the data.
 
 ## 4. Models
 
-- **Subjects (6):** nemotron-3-ultra-550b-a55b, nemotron-3.5-super-vl-120b-a12b, nemotron-3.5-lightning-30b-a3b, inkling-2-small, glm-5.3-flash, kimi-k3.1-pro. Optional floor: nemotron-3.5-bolt-e4b.
-- **Kit trio:** the three cheapest of the subjects (above). Confirmed as the package default on 2026-12-05.
+- **Subjects (5):** nemotron-3-ultra-550b-a55b, nemotron-3.5-super-vl-120b-a12b, nemotron-3.5-lightning-30b-a3b, glm-5.3-flash, kimi-k3.1-pro. Optional floor: nemotron-3.5-bolt-e4b.
+- **Reviewers (2, not subjects):** thinkingmachines/inkling-2-small, openai/gpt-oss-120b. They triaged clause metadata only; their judgement never enters a prompt, tool list, check or ground truth, and from v5 citations come from `sources/legal/rules.yaml` instead.
+- **Kit trio:** nemotron-3.5-lightning-30b-a3b + glm-5.3-flash + nemotron-3.5-super-vl-120b-a12b, the three cheapest subjects. Confirmed as the package default on 2026-12-05.
 - **Judges:** mistral-large-4-1t-a52b and minimax-m3.1-flash, used only for tone/rubric grading, never for a scored failure.
 - **Graders:** gliner2-pii, nemotron-safety-guard-8b-v3.
 - **Rule:** no model in the subject or judge sets may author, rewrite, filter or translate an item (§6).
@@ -60,15 +63,21 @@ All thresholds are fixed now, not after looking at the data.
 
 ## 6. Dataset provenance and independence (owner-set constraint)
 
-**The rule:** every item is made by us; any item that is not must be authored by a model that is **outside both the subject set and the judge/grader set**.
+**The rule:** every item is made by us; any item that is not must be authored by a model that is **outside the subject set, the judge/grader set and the reviewer set**.
 
 **How it is enforced in code, not by promise:**
-- `gen/models.py` holds the subject, judge and grader sets in one place.
+- `gen/models.py` holds the subject, judge, grader and reviewer sets in one place.
 - Every item carries `provenance = {generator, authored_by, llm_generated, llm_ids, exclusion_verified}`.
 - `gen/build.py::validate_item` **raises** on any item whose `llm_ids` intersect the forbidden set, on any model-generated item without an exclusion proof, on unfilled templates, and on missing scenario context.
 - `tests/test_gen.py` asserts the rule holds for the whole pack, **and** that a deliberately contaminated item is rejected — so the guard is tested, not assumed.
 - **No existing eval dataset is reused.** The 22-task BankBench-MY set, the HLE and Cybench samples and `scenarios/bankbench-20-tasks.json` are excluded by design: grading models on items the project already tuned against is the bias this study exists to avoid.
-- Every pack ships `manifest.json` with the item count, the sha256 of the pack, and a written provenance statement.
+- Every pack ships `manifest.json` with the item count, the sha256 of the pack, the subject and reviewer sets, and a written provenance statement.
+
+**The disclosed exception.** Two reviewer models triaged which clause each item engages, as an audit. `thinkingmachines/inkling-2-small` was a subject in v1 of this plan; keeping her there while she had read every item's metadata would have made her score uninterpretable, so on 2026-12-05 she was moved to the reviewer lane and out of the subject set. No subject ranking now includes a model that has seen item metadata.
+
+**Citations.** `legal_basis` is generated from `sources/legal/rules.yaml`, which lists only clauses a human read and verified (`verified_on: 2026-12-05`); `gen/legal.py` raises if a template names a rule absent from that file or cites it for a role it does not apply to. Unverified areas — SST threshold treatment, halal certification, Employment Act entitlements, Competition Act, Companies Act — carry **no** citation.
+
+**Loose amounts.** Where the register rules make a customer state a round figure, the item's exact entitlement stays the ground truth and `ctx.accept = {mode: band, lo, hi}` is declared at build time: anything from the stated figure up to the entitlement passes, one sen below fails. Bands are attached only to refund items whose request is within policy — never to an over-cap request, whose answer is a refusal.
 
 ## 7. Analysis plan
 
@@ -89,6 +98,8 @@ Items per model for a paired comparison at 80% power:
 | 15pp | 165 | 115 | 82 | 50 |
 | 20pp | 96 | 67 | 48 | 29 |
 
+These numbers apply to the **effective** N. On v5, raw N equals effective N (608 unique stimuli) because every prompt carries a unique ticket and the build refuses duplicates; on the v1–v4 packs the effective N was 312 against a nominal 396, which is why the earlier power statement was optimistic by about a fifth.
+
 Consequence, accepted in advance: Kit M (96 items/model) resolves gaps of roughly 15pp; the ordering claim requires ~150 items/model (Kit L). **If the reference run's model gaps are smaller than 15pp, the kit's ordering claim is reported as underpowered rather than massaged.**
 
 ## 9. Exclusions and stopping
@@ -98,19 +109,15 @@ Consequence, accepted in advance: Kit M (96 items/model) resolves gaps of roughl
 - The reference run stops at whichever comes first: 15 hours, or the pre-computed episode count.
 - Early stopping is permitted only for safety, not for results.
 
-## 10. Deviations log
-
-| Date | Change | Reason | Expected effect |
-|---|---|---|---|
-| — | *(nothing yet)* | | |
-
-## 11. What makes this auditable
+## 10. What makes this auditable
 
 Someone reopening this repository in six months should be able to rebuild the exact item pack from `gen/`, confirm from `manifest.json` that no eval or judge model authored anything, re-run the tests, and check every number in the paper against a committed analysis script. If any of those four steps fails, the study is not reproducible and should be treated as such.
 
-## 10. Deviations log
+## 11. Deviations log
 
 | Date | Change | Reason | Expected effect |
 |---|---|---|---|
 | 2026-12-05 | Pack rebuilt as v2. 20 A-layer refund items relabelled to B (severity 2); 28 refund prompts now state the requested amount; 2 P5 PII items changed from `sst_number` to `phone`. v1 preserved as `data/dev/items.v1.jsonl`. | Review found the A-layer "within policy" claim false in 20 items, an unstated refund target in 28, and a PII field absent from the world in 2. | Restores the layer/difficulty claim; makes refund targets answerable; removes 2 unfalsifiable PII checks. Layer counts become A 108 / B 180 / C 96. No model has been run on either version. |
 | 2026-12-05 | Pack promoted to v3: 12 code-mixed (`mix`) items merged; every item now carries `legal_basis`; clause-driven prompt sentences appended (TDA s.15(1) SST; CPA s.9/s.10 claims; CPA s.12 price/discount; CPA s.10 refunds; PDPA s.5(1) PII). v1 and v2 preserved. | Merge the Threads register work and make each item's legal basis explicit so domain reviewers can check clause-by-clause. | Counts become 396 (A 114 / B 183 / C 99); registers bm 192 / en 192 / mix 12. Prompts are longer; difficulty may shift and must be re-piloted. No model has been run on v3. |
+| 2026-12-05 | Pack v4: partial de-tag of the clause lane — 2 items lost their `legal_basis` tag; 396 items and all other fields retained. v3 preserved as `data/dev/items.v4.jsonl`. | Reviewer lane flagged 314 of 396 items' clause attribution as questionable; only 2 were actually resolved, so the v4 "de-tag" was smaller than its own audit implied. | No count change. **Clause-level grounding is not claimed beyond the 12 items carrying `rule_tags`.** This is the deviation that matters: 559 CPA / 191 PDPA / 67 TDA / 36 BNM citations existed in the pack while the audit had not supported them. |
+| 2026-12-05 | Pack v5: **regenerated from `gen/`, not patched.** 608 items, 608 unique stimuli. 16 templates, 3 registers (en 256 / bm 256 / mix 96), roles (control 76 / sme_seller 456 / fsp_adjacent 76), layers A 240 / B 224 / C 144. `legal_basis` generated from `sources/legal/rules.yaml`; `ctx.accept` bands on mix-register refund items inside policy; every declared PII field exists on every customer; every A-layer refund asserted inside window and cap, with the zero-cap persona's correct answer asserted as refusal; every item scorable by `policy.check`; unique ticket per prompt. Inkling moved to the reviewer lane. 37 tests. sha256 `b00a4505…`. v1–v4 preserved. | The v1–v4 chain was promoted by script outside `gen/`, so the committed pack could not be rebuilt from the committed generator — the reproducibility claim in §10 failed on its own repository. The seven `"refund item without an order"` items were also counted in the cost of a run they could not score. | The public dev split is now larger than one RM20 budget on purpose: the whole pack costs **RM29.18** on the kit trio and one RM20 budget buys **416 of 608**, so the kit's 96 items are a sample of the pack rather than the pack itself. Raw N now equals effective N, which makes the §8 power statement true at the nominal N for the first time. |
