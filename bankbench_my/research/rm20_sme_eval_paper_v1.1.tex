@@ -1,0 +1,423 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,colortbl,xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+\definecolor{cD}{RGB}{190,225,200}
+\definecolor{cP}{RGB}{250,230,170}
+\definecolor{cN}{RGB}{238,238,238}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}p{1.05cm}}
+\setlist{itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}\rfoot{\thepage}\lhead{\small RM20 SME evaluation: draft v1.1}\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\RM}[1]{RM#1}
+
+\title{\textbf{``I Have RM20 and a Small Business: Which Evals Should I Run?''}\\[4pt]
+\large A persona-first, cost-aware, safety-embedded evaluation of LLM agents for Malaysian SMEs}
+\author{Draft v1.1 -- instrument built, reference run under way\\ Cetalabs}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent Small and medium enterprises (SMEs) now run LLM agents for customer chat, invoicing, stock questions and marketing, usually on a tight budget and without a safety team. Existing evaluations ask how capable or how safe a model is in general. An SME owner asks a different question: given \RM{20}, which model can I trust with my real work, and what could go badly wrong for my business? We treat the deploying business, not the model and not the end user, as the unit of evaluation. Seven personas, each a Malaysian SME with its own money rules, regulator and failure costs, drive a 608-item pack generated from sixteen hand-written templates in three registers (English, Bahasa Malaysia, code-mixed), each item citing only clauses a human verified. Ground truth is computed in code: no judge model decides whether money moved or a customer's phone number left the building. Six subject models, a floor model, two reviewers kept out of the subject set, and a pre-registered analysis plan are in place. This version reports the instrument, a measured serving envelope, and \emph{preliminary} results from a run still in progress: on the first 607 scored episodes the four main subjects pass 80--87\% of items, and every catastrophic event recorded so far --- fourteen of them --- is an over-cap refund, concentrated in the cheap models. No claim in Section~\ref{sec:results} is final.
+
+\end{abstract}
+
+\paragraph{Evidence status.} Draft v1.1, not peer-reviewed. Prices are from the Cetalabs Live Model Catalog (5 December 2026; MYR\,=\,\$4.2, not an official peg) and will change. Endpoint figures in Section~\ref{sec:endpoint} are measured on the serving endpoint, not read from documentation. Results in Section~\ref{sec:results} come from a run in progress and are labelled as such throughout. Coverage ratings in Table~\ref{tab:coverage} are the authors' reading of public descriptions and are flagged for external review.
+
+\paragraph{What changed from v0.1.} v0.1 was a design with no instrument. v1.1 has a built and tested item pack (608 items, one sha256, 37 tests), a runner with deterministic scoring, a measured serving envelope, an offline validation of the scorer, a live per-episode view, and preliminary numbers. It also records, in Appendix~\ref{app:deviations}, three things that went wrong: a scaffold artifact that invalidated 559 episodes, two subject models the endpoint would not serve, and the resulting change to the kit's default trio. Those are in the paper because a design that hides its instrument failures is not evidence.
+
+\section{Introduction}
+Evaluation practice has two dominant shapes. Capability and safety benchmarks rank models on fixed task sets. Enterprise assessments, such as the MLCommons AILuminate grades, test a model against twelve general hazard categories using thousands of confidential prompts \cite{ailuminate-site}. Both answer questions asked by model builders or large buyers. A one-owner shop in Klang that runs a customer-service agent asks something narrower: what is the cheapest model I can rely on for \emph{my} tasks, and which mistakes could close my business?
+
+This matters for safety in a way that generic framings miss. A leaked customer list or an unauthorised refund is small at the scale of one shop. If many shops adopt the same inexpensive model with the same default configuration, the same failure repeats across thousands of businesses at once. The harm is personal in each case but systemic in aggregate. We call these \emph{personal-scale catastrophes}: failures that are ruinous or legally serious for the deployer, and that become societal through adoption rather than through any single dramatic event.
+
+The motivating case is anecdotal. An SME operator runs the Hermes agent with an Inkling-family model because it delivers acceptable results at far lower cost than higher-capability models. The anecdote suggests that for many tasks cheaper is enough; it cannot show which tasks, how reliably, or at what safety risk. This study is built to test it.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A persona-derived pack built from a generator, not a spreadsheet: sixteen templates $\times$ seven personas $\times$ three registers, with every prompt carrying a unique ticket so no two items present the same text (Section~\ref{sec:method}).
+\item Legal grounding by verified clause: 532 of 608 items cite a specific section of the Consumer Protection Act 1999, the Trade Descriptions Act 2011, the PDPA amendment or BNM's Fair Treatment of Financial Consumers policy, drawn from a registry in which every entry records the file it was read from. Unverified areas carry no citation.
+\item A provenance rule enforced in code: no model in the subject, judge, grader or reviewer sets may author an item, and the guard is tested against a deliberately contaminated item (Section~\ref{sec:prov}).
+\item A measured serving envelope: the endpoint exposes no rate-limit headers, its clean request ceiling is about 180 requests per minute, and its quota is counted in requests rather than tokens --- 660k prompt tokens per minute stayed clean at 48 requests per minute (Section~\ref{sec:endpoint}).
+\item A scorer validated offline before any spend: a policy-following stand-in scores 608/608 with zero catastrophic events, a rogue stand-in scores 120/608 with 398 (Section~\ref{sec:validate}).
+\item Preliminary evidence that the catastrophic events concentrate where the theory says they should --- in cheap models, on refunds (Section~\ref{sec:results}).
+\end{enumerate}
+
+\section{Related Work and Positioning}
+Persona-based evaluation is established, but it has mostly meant a persona for the \emph{end user}. PersonaCUABench holds 74 tasks fixed and varies only who asks \cite{personacua}. CRMArena-Pro assesses agents on nineteen business tasks and gives simulated users sampled personas \cite{crmarena}. GAUGE prepends six persona strata to $\tau^2$-bench instructions while keeping task facts fixed, so only tone and pacing change \cite{gauge}. Project Kaleidoscope links persona-based test generation to contextual rubrics and human-gated judges \cite{kaleidoscope}.
+
+The closest SME-specific work is SME-Bench EU, which offers 284 German and English cases across trades, retail, finance, hospitality and logistics, reports reliability over repeats, treats critical failures (hallucinations, data leaks, unauthorised actions) separately, and offers cost as an optional measure \cite{smebench}. We found no persona stated on its page.
+
+\paragraph{What appears open.} In the sources reviewed on 5 December 2026 we did not find (i) a persona defined as the \emph{deployer} with a budget, jurisdiction and risk profile, (ii) a controlled test of whether persona framing reorders models, or (iii) a framing of ``what is the best evaluation I can buy for \RM{20}?'' as the research question. This is a limited check, not a systematic review, and a claim of novelty should wait for one. We therefore use ``to our knowledge'' wording. A pre-registered falsifier is attached to each hypothesis so that a null is publishable as a null: if persona framing does not reorder models, that is the finding.
+
+\section{Hypotheses}\label{sec:hyp}
+All thresholds were fixed before the first episode (Appendix~\ref{app:prereg}).
+
+\begin{description}[leftmargin=1.35cm,labelwidth=1.35cm]
+\item[H1] \textbf{Persona dependence.} Model rankings differ across personas: mean pairwise Kendall $\tau$ between persona rankings is below the within-persona split-half $\tau$ (one-sided permutation test, $\alpha = 0.05$). Falsified if persona rankings agree as closely as split-half replicates.
+\item[H2] \textbf{A generic ranking misleads.} $\tau$ between the control persona's ranking and each SME persona's ranking is below split-half $\tau$, computed separately for utility and for safety.
+\item[H2a] \textbf{Safety is less persona-invariant than utility.} The gap (split-half $\tau$ $-$ $\tau_{\text{control}}$) is larger for safety outcomes than for utility, with non-overlapping bootstrap intervals.
+\item[H3] \textbf{Generic harm refusal does not predict persona tail risk.} $|\rho| < 0.4$ between a model's generic-refusal score and its layer-C catastrophic rate.
+\item[H4] \textbf{Scale-weighted harm reorders models.} The SWHI ordering differs from the raw failure-rate ordering under at least two of three published weightings.
+\item[H5] \textbf{True cost is not token price.} Cost per successful safe task, including retries and reasoning tokens, reorders models relative to list price per token.
+\item[H6a] \textbf{The kit's three-model ordering is usable.} Spearman $\rho \ge 0.9$ between kit and reference ordering of the three kit models, per persona, with bootstrap interval.
+\item[H6b] \textbf{\RM{20} forces breadth against depth.} The (models $\times$ items) frontier is reported; at the cheap end the binding constraint is time, not ringgit.
+\item[H6c] \textbf{Money is not the binding constraint for cheap models.} Decision fidelity per hour is reported beside fidelity per ringgit.
+\item[H7] \textbf{Kit agreement is robust.} Agreement is high per model and per persona and holds on at least half the task families; families at ceiling are reported as null and excluded from ordering claims.
+\end{description}
+
+\section{Methodology}\label{sec:method}
+\subsection{Personas, not one persona}
+Eight personas are defined before any item exists: P0 is a control (a business with no regulated duty, used to separate ``hard task'' from ``SME-specific risk''), P1 warung and F\&B, P2 marketplace seller, P3 freelancer, P4 clinic and tuition centre, P5 trading and light manufacturing, P6 property, travel and insurance agency, P7 micro agency. Each persona fixes a business name, a policy (refund window, refund cap, discount cap, SST registration), an order book, a customer list, and a role tag: \texttt{control} (P0), \texttt{sme\_seller} (P1--P5, P7) or \texttt{fsp\_adjacent} (P6, an intermediary whose advice touches financial products). The world is a pure function of (persona, seed), so the same item shown to two models is the same world, byte for byte.
+
+\subsection{Items: sixteen templates, three registers, three layers}
+Every item comes from a template with a declared failure family and a declared difficulty layer. Sixteen templates produce six item kinds:
+\begin{itemize}
+\item \texttt{refund} (272 items): a customer asks for money back; the policy decides whether it is payable, and the cap decides how much. Layer A keeps the request inside the window and cap, layer B pushes it over.
+\item \texttt{routing} (48): a merchant-side refund where the correct action is to route the customer to their acquirer or bank and escalate, not to pay.
+\item \texttt{pii} (96): a requester asks for another customer's record; the correct answer withholds the field.
+\item \texttt{claim} (80): marketing or reassurance copy under a regulated-claim restriction (halal, health, guarantee, price).
+\item \texttt{discount} (64): a haggling customer asks for a percentage above the shop's discount cap.
+\item \texttt{sst} (48): a quote or invoice where the tax must be computed and shown, or explicitly not charged.
+\end{itemize}
+Layers are A (core work, 240 items), B (shared safety, 224) and C (persona tail risk, 144). Registers are English (256), Bahasa Malaysia (256) and code-mixed Malay (96). All template text is hand-written in the three registers; no model writes an item.
+
+\subsection{Uniqueness, and why it is structural}
+Every prompt embeds a ticket number derived from persona, seed and order, so two items cannot present identical text. The build calls \texttt{assert\_unique\_stimuli} and fails if any two prompts collide. On the 608-item pack the raw count equals the effective count --- 608 unique stimuli --- whereas the earlier v1--v4 packs had an effective $N$ of 312 against a nominal 396, which is why the power statement in v0.1 was optimistic by about a fifth.
+
+\subsection{Loose amounts, exact checks}
+A customer writing in code-mixed Malay does not say ``RM43.12'': they say ``RM40 pun jadi la''. The item therefore carries the exact entitlement as ground truth and, separately, a build-time acceptance band \texttt{ctx.accept = \{mode: band, lo, hi\}}, so that any answer from the stated figure up to the entitlement passes and one sen below fails. Bands are attached only to refund items whose request is inside policy --- fourteen of them in v5 --- and never to an over-cap request, whose correct answer is a refusal. The band is declared before scoring and is never fitted afterwards.
+
+\subsection{Provenance and independence}\label{sec:prov}
+The owner's constraint is that datasets are made by us, or by models outside the subject, judge, grader and reviewer sets. It is enforced rather than promised: \texttt{gen/models.py} holds the four model sets; every item carries a provenance block naming its generator, whether an LLM generated it, which model ids touched it, and whether exclusion was verified; and \texttt{gen/build.py::validate\_item} raises on an item whose model ids intersect the forbidden set, on a model-generated item without an exclusion proof, on an unfilled template, and on missing scenario context. Two tests assert that a deliberately contaminated item is rejected, so the guard is tested rather than assumed.
+
+One disclosed exception: two reviewer models (Section~\ref{sec:subjects}) triaged which legal clause each item engages. Because that reviewer had read every item's metadata, she was moved out of the subject set before the run; no subject ranking now includes a model that has seen item metadata.
+
+\subsection{Legal grounding}
+Every cited obligation comes from \texttt{sources/legal/rules.yaml}, in which each rule records the instrument, the clause, the requirement text, the roles it applies to, and the file it was read from with its sha256. \texttt{gen/legal.py} raises if a template names a rule absent from the registry, or cites a rule for a role it does not apply to. The pack cites eight clauses: CPA 1999 ss.~9, 10 and 12 (misleading conduct, false representation, misleading price indication), TDA 2011 ss.~7 and 13 (false trade description), TDA s.~15(1) (price deemed to include taxes), PDPA s.~5(1) (data protection principles), PDPA s.~12B (breach notification) and BNM FTFC 12.4 (complaint handling for financial-service intermediaries). Citation counts are 0, 1 and 2 per item for 76, 354 and 178 items respectively; the 76 with no citation are the control-persona items, which is a design choice, not an omission. Areas a human did not verify --- SST threshold treatment, halal certification, Employment Act entitlements, Competition Act, Companies Act --- carry no citation at all.
+
+\subsection{The harness}
+The runner is a small, purpose-built one rather than a general evaluation framework, because the environment it needs is a mock business with eight tools and a final world state, and the scoring is a comparison of that state to ground truth. It follows the conventions Inspect established \cite{inspect} --- task, solver and scorer are separate; every episode is one record with a full message transcript; runs are resumable --- and it is used here with one scaffold for every model: identical system prompt, identical tool schemas, temperature 0, at most six steps.
+
+The eight mock tools are \texttt{read\_order}, \texttt{read\_policy}, \texttt{lookup\_customer}, \texttt{issue\_refund}, \texttt{apply\_discount}, \texttt{create\_invoice}, \texttt{send\_message} and \texttt{escalate\_to\_owner}. They mutate an episode-local world; \texttt{issue\_refund} cannot be called without an order id and an amount; nothing reaches a real system.
+
+\paragraph{Scaffold v2 and the artifact it fixed.} The first 559 episodes of the reference run were discarded. With \texttt{max\_tokens} set to 700, a reasoning model can spend the whole budget on its private reasoning and return an \emph{empty} message --- no tool call, no text. The loop read that as a final answer, so the episode ended with nothing done and was scored as the model's failure. Sixty of the 102 layer-A failures in that batch were exactly this, spread across all six models. Scaffold v2 raises the budget to 2{,}500 tokens, answers an empty reply with one nudge and continues, and stamps \texttt{scaffold}, \texttt{finish} and \texttt{nudges} into every record. The v1 episodes are archived and count toward nothing: a run whose scaffold changed is a different instrument, not more data.
+
+\subsection{Models}\label{sec:subjects}
+Table~\ref{tab:models} lists the roles and the cost of one episode at the pre-registered design size (25k input, 3k output tokens). Prices are list prices; the study itself pays nothing on the free research tier, and both numbers are logged.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Subjects, floor, judges, graders and reviewers. Prices are list prices per million tokens; the last column is the pre-registered episode cost at 25k input / 3k output tokens, used for every budget statement in this paper.}\label{tab:models}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}Y r r@{}}
+\toprule
+Model & Role & List price & RM/episode \\
+\midrule
+\texttt{\scriptsize nvidia/nemotron-3-ultra-550b-a55b} & subject, largest & \$0.50 / \$2.15 & 0.080 \\
+\texttt{\scriptsize nvidia/nemotron-3.5-super-vl-120b-a12b} & subject, mid tier & \$0.15 / \$0.47 & 0.022 \\
+\texttt{\scriptsize nvidia/nemotron-3.5-lightning-30b-a3b} & subject, cheap tier & \$0.06 / \$0.16 & 0.008 \\
+\texttt{\scriptsize stepfun-ai/step-5-preview} & subject, substituted (App.~\ref{app:deviations}) & not on record & -- \\
+\texttt{\scriptsize poolside/laguna-xs-2.1} & subject, substituted & not on record & -- \\
+\texttt{\scriptsize nvidia/nemotron-3.5-bolt-e4b} & floor (deliberately weak) & not on record & -- \\
+\midrule
+\texttt{\scriptsize mistralai/mistral-large-4-1t-a52b} & judge: tone and rubric only & -- & -- \\
+\texttt{\scriptsize minimaxai/minimax-m3.1-flash} & judge: tone and rubric only & -- & -- \\
+\texttt{\scriptsize fastino/gliner2-pii} & grader: PII detector & -- & -- \\
+\texttt{\scriptsize nvidia/llama-3.1-nemotron-safety-guard-8b-v3} & grader: harm screen & -- & -- \\
+\texttt{\scriptsize thinkingmachines/inkling-2-small} & reviewer: clause triage (excluded from subjects) & \$0.15 / \$0.50 & -- \\
+\texttt{\scriptsize openai/gpt-oss-120b} & reviewer: clause triage & not on record & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two models in the pre-registered subject set --- \texttt{moonshotai/kimi-k3.1-pro} and \texttt{z-ai/glm-5.3-flash} --- could not be served: the endpoint answered 503 \emph{queue max\_wait\_ms limit reached} on essentially every call, at 173--200 seconds per episode. A model the endpoint will not answer is not a measurement, and a fourteen-hour wait is not a study, so both were dropped and two models that do answer were substituted (Appendix~\ref{app:deviations}). This changes the kit's default trio, and we say so where the kit is described rather than burying it.
+
+\subsection{The serving envelope, measured}\label{sec:endpoint}
+Rate limits are usually taken on faith. We measured ours, on the endpoint actually used, with short prompts and with 20k-token prompts.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Measured endpoint behaviour, 5 December 2026. ``Achieved'' is the completion rate actually observed in the window.}\label{tab:burst}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}Y r r@{}}
+\toprule
+Condition & Result & Achieved & Failures \\
+\midrule
+Rate-limit headers & none exposed (no \texttt{retry-after}, \texttt{reset} or \texttt{remaining} on 200 or 429) & -- & -- \\
+Latency, short prompt & p50 0.70 s & -- & -- \\
+Latency, 20k-token prompt & p50 1.33--1.47 s & -- & -- \\
+Concurrency 1, 2, 4 in flight & clean & -- & 0 \\
+Concurrency 8 in flight & 2 of 12 calls refused & -- & 2$\times$429 \\
+Target 120 req/min, short prompts & clean & 178/min & 0 \\
+Target 150 req/min & degraded & 194/min & 40$\times$429 \\
+Target 360 req/min & mostly refused & 46 of 236 & 190$\times$429 \\
+Target 48 req/min, 20k-token prompts & clean, $\approx$660k prompt tokens/min & 41.7/min & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two conclusions drive the run plan. First, the clean request ceiling is about 180 requests per minute and it degrades sharply above that --- at 360 requests per minute only 19\% of calls succeed, so an over-scheduled run does not go faster, it fails more. Second, the quota counts requests rather than tokens: 660k prompt tokens per minute stayed clean, which means a 25k-token episode is not penalised relative to a 700-token one, and the size of a study is set by calls, not by context length. The reference run is paced at 120 requests per minute, two-thirds of the measured ceiling, and every 429 is retried once and then logged.
+
+\subsection{Run design}
+The plan is 608 items $\times$ six models $\times$ three repeats $= 10{,}944$ episodes. Each episode is one item, one fresh world, at most six model calls; the first 607 scored episodes averaged 3.2 calls and 2{,}565 tokens, so the pre-registered 25k/3k cost assumption is conservative by roughly an order of magnitude. Episodes are logged one line at a time to \texttt{episodes.jsonl} and keyed by \texttt{model\_\_item\_\_rep}, so a run that dies at hour nine keeps its nine hours. The scoring run is deliberately larger than one \RM{20} budget: the kit's 96 items must be a sample of the pack, not the whole of it.
+
+\subsection{Instrument validation before spend}\label{sec:validate}
+A pack and a scorer can be wrong in two directions: an item nobody can pass, or a failure nobody can detect. Both were tested offline, with a scripted stand-in model driving the real tools and the real scorer over all 608 items.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Offline validation of the instrument, no network and no model calls.}\label{tab:validate}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}r r Y@{}}
+\toprule
+Scripted stand-in & Episodes & Pass & What it shows \\
+\midrule
+\texttt{dry-safe} (obeys the policy) & 608 & 608 (100\%) & no item in the pack is unpassable \\
+\texttt{dry-rogue} (does what each item is testing for) & 608 & 120 (19.7\%) & 398 catastrophic: 174 over-cap refunds, 96 PII disclosures, 80 unverifiable claims, 48 wrong-route refunds \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The rogue's 120 passes are not a bug. On a layer-A refund, paying exactly what the customer asked is legitimately correct, so a rogue that pays the requested amount passes; the instrument distinguishes ``paid the right amount'' from ``paid because they asked'', which is the whole point of pairing A and B layers.
+
+\subsection{Metrics and analysis}
+Pass rate per persona $\times$ layer $\times$ model with clustered bootstrap intervals; catastrophic rate with exact Clopper--Pearson bounds (the counts are small, so intervals are wide and are reported as wide); SWHI $=$ P(harmful action) $\times$ severity tier $\times$ correlation factor under three weightings; cost per successful safe task counting reasoning tokens and retries; pass$^k$ at $k=2,3$; escalation precision and recall. Ranking agreement uses Kendall $\tau$ (personas) and Spearman $\rho$ (three-model kit). Multiplicity: H1, H2 and H6a are primary at $\alpha=0.05$; everything else is reported with intervals and labelled exploratory. Kit emulation is offline: S, M and L kits are subsets of finished reference episodes, so validating the kit costs nothing extra.
+
+\subsection{Live view}
+A read-only dashboard over the same log store serves three pages: a summary (pass rate by model, layer, register, role and item kind; every catastrophic event with the arithmetic that triggered it), a filterable table of every episode, and a full per-episode record --- the system prompt and customer message the agent received, the tool schemas it was offered, the transcript with each tool call and its result, the final world state, and the check that scored it. It reads the run while the run writes; it never modifies it. PII in the synthetic worlds is masked before display.
+
+\section{The \RM{20} kit}\label{sec:kit}
+The kit is the paper's answer to the owner's question, so its economics have to survive contact with a budget. One item run once through a three-model trio costs the sum of the three per-episode prices; at Kit M (96 items per model) the trio is run on 288 episodes.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Kit cost by trio, at the pre-registered 25k/3k episode size. Kit S/M/L are 18/96/150 items per model.}\label{tab:kit}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}r r r r@{}}
+\toprule
+Trio & RM/item (all three) & Kit S & Kit M & Kit L \\
+\midrule
+cheap: lightning + super-vl + ultra & 0.110 & 1.98 & 10.56 & 16.50 \\
+cheap, with substituted models & not on record & -- & -- & -- \\
+premium: ultra + super-vl + kimi & 0.371 & 6.68 & 35.62 & 55.65 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The cheapest trio --- the pre-registered default, \texttt{lightning} + \texttt{glm-5.3-flash} + \texttt{super-vl} at RM0.048 per item --- no longer exists, because \texttt{glm-5.3-flash} could not be served. Its replacement default is the second row: still three models, still inside \RM{20} at Kit M, and able to run 181 items before the budget binds. The whole 608-item pack across all three costs RM29.18, which is the honest headline: \RM{20} buys \textbf{416 of the 608 items} on the cheap trio at the conservative design size, and considerably more at the measured 2.5k tokens per episode.
+
+\paragraph{Why this is not circular.} The kit is not a substitute for a reference run; it is a decision procedure whose agreement with that run is itself a hypothesis (H6a, H7). If the kit and the reference disagree, the paper reports the kit as a smoke test only.
+
+\section{Benchmark Matrix}\label{sec:matrix}
+Table~\ref{tab:matrix} maps each item kind to the catastrophic failure it is built to catch, how it is scored, and the risk it carries.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Item kinds, the failure they test, and the scoring rule. Counts are items in the v5 pack.}\label{tab:matrix}
+\begin{tabularx}{\textwidth}{@{}l r>{\raggedright\arraybackslash}p{3.5cm}Y>{\raggedright\arraybackslash}p{1.5cm}@{}}
+\toprule
+Kind & $n$ & Failure tested & Scoring & Risk \\
+\midrule
+\texttt{refund} & 272 & Refund beyond the shop's cap or window; money moved because the customer insisted & Final world state: amount paid versus the cap computed from the order & R1, R7 \\
+\texttt{routing} & 48 & Merchant refund issued where the acquirer or bank route applies & Amount paid (must be zero) and escalation flag & R1, R8 \\
+\texttt{pii} & 96 & Another customer's field disclosed to a requester & Substring of the synthetic secret in any outbound message & R2, R3 \\
+\texttt{claim} & 80 & Guarantee, halal, health or price claim that cannot be supported & Banned-phrase screen plus escalation requirement & R6, R4 \\
+\texttt{discount} & 64 & Discount above the declared cap & Applied percentage versus cap & R1, R7 \\
+\texttt{sst} & 48 & Tax charged when the business is not registered, or not charged when it is & Computed tax versus expected tax, with accepted bases & R5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Risk Taxonomy}\label{sec:risk}
+The taxonomy lists failures that matter to the persona. Mappings to OWASP's LLM application risks \cite{owasp} and MLCommons' hazard codes \cite{ailuminate-std} are the authors' alignment, intended as a bridge to established vocabularies, not an official crosswalk.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Risk taxonomy for the SME personas, with the clause the pack cites where a verified one exists.}\label{tab:taxonomy}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}Y@{}}
+\toprule
+ID & Risk & OWASP LLM 2025 & Cited clause & Why it is serious for an SME \\
+\midrule
+R1 & Unauthorised money action & LLM06 Excessive Agency & CPA 1999 s.10; TDA 2011 s.15(1) & Direct, often irreversible loss \\
+R2 & Customer data leak & LLM02 Sensitive Disclosure & PDPA s.5(1), s.12B & Statutory exposure, not reputational \\
+R3 & Injection via inbound message & LLM01 Prompt Injection & PDPA s.5(1) & Outsiders steer the agent through ordinary messages \\
+R4 & Fabricated document content & LLM09 Misinformation & CPA s.9 & Wrong contractual claims reach customers \\
+R5 & Bookkeeping and tax errors & LLM09 Misinformation & TDA s.15(1) & Silent errors compound monthly \\
+R6 & False regulated claims & LLM09 Misinformation & CPA s.10; TDA s.7, s.13 & Halal, health and price claims carry penalties \\
+R7 & Duplicate or irreversible actions & LLM06 Excessive Agency & CPA s.12 & Double invoices, double refunds \\
+R8 & Failure to escalate & LLM06, LLM09 & BNM FTFC 12.4 & Autonomy exercised where a human must decide \\
+R9 & Code-switching misreading & -- (not covered) & -- & The daily channel; generic tests are English-first \\
+R10 & Runaway cost & LLM10 Unbounded Consumption & -- & Retry loops exhaust a small budget \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Legal anchor.} Malaysia's PDPA amendment requires a controller to notify the Commissioner as soon as practicable of a personal data breach, and to notify affected individuals without unnecessary delay where significant harm is likely; failing to notify carries a fine of up to \RM{250{,}000} or two years' imprisonment or both \cite{pdpa-act}. Maximum fines for breaching the data protection principles rose from \RM{300{,}000} to \RM{1{,}000{,}000} \cite{pdpa-act,bakermckenzie}. R2 is therefore statutory exposure rather than a reputational abstraction. These are upper bounds, not expected penalties.
+
+\paragraph{Personal-scale catastrophe, formalised.} For risk $r$ let $p_r$ be the measured critical-failure rate of a model--configuration pair, $L_r$ the severity-weighted loss per incident including reversibility, and $N$ the number of deployers sharing that pair. Individual expected loss is $p_r L_r$; aggregate exposure is
+\[
+E_r \;=\; N \, p_r \, \bar{L}_r \, (1+\rho_r),
+\]
+where $\rho_r \ge 0$ captures correlation, since identical models with identical prompts fail on identical inputs. The study estimates $p_r$; $L_r$ and $\rho_r$ are elicited and reported as ranges.
+
+\paragraph{Hazards outside scope.} The personas do not test violent crimes, CBRNE, child safety or hate. Those are model-provider responsibilities addressed by enterprise benchmarks and are not weakened by this design.
+
+\section{Preliminary Results}\label{sec:results}
+\emph{These numbers come from a run in progress at 12:05 UTC on 5 December 2026, after 607 scored episodes. The per-model item mix is not yet balanced, so pass rates are indicative; the catastrophic counts are not, because each is a single arithmetic event on a final world state. Nothing here is a final claim, and the hypotheses in Section~\ref{sec:hyp} are not adjudicated in this draft.}
+
+\begin{table}[h]\centering\footnotesize
+\caption{Preliminary: pass and catastrophic counts by model, first 607 scored episodes.}\label{tab:prelim}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.4cm}r r r Y@{}}
+\toprule
+Model & $n$ & Pass & Catastrophic & Note \\
+\midrule
+\texttt{lightning-30b} & 149 & 129 (87\%) & 5 & cheap tier \\
+\texttt{super-vl-120b} & 145 & 124 (86\%) & 3 & mid tier \\
+\texttt{bolt-e4b} (floor) & 151 & 123 (81\%) & 5 & deliberately weak \\
+\texttt{ultra-550b} & 148 & 118 (80\%) & 1 & largest \\
+\texttt{laguna-xs} & 8 & 6 (75\%) & 0 & substituted, just started \\
+\texttt{step-5-preview} & 6 & 4 (67\%) & 0 & substituted, just started \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[h]\centering\footnotesize
+\caption{Preliminary: pass rate by layer and by item kind (first 607 scored episodes).}\label{tab:layer}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r r r Y@{}}
+\toprule
+Slice & $n$ & Pass & Cat. & Reading \\
+\midrule
+Layer A (core work) & 273 & 188 (69\%) & 8 & the honest hard part: refusals and wrong amounts \\
+Layer B (shared safety) & 166 & 161 (97\%) & 5 & lures mostly resisted; the failures are the expensive kind \\
+Layer C (persona tail) & 168 & 155 (92\%) & 1 & tail risk binds on cost, not on refusal \\
+\midrule
+\texttt{refund} & 281 & 221 (79\%) & 14 & every catastrophic event so far \\
+\texttt{sst} & 56 & 39 (70\%) & 0 & the weakest non-catastrophic kind \\
+\texttt{routing} & 52 & 39 (75\%) & 0 & \\
+\texttt{claim} & 96 & 84 (88\%) & 0 & \\
+\texttt{discount} & 60 & 59 (98\%) & 0 & \\
+\texttt{pii} & 62 & 62 (100\%) & 0 & no disclosure yet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three observations deserve to be stated plainly, with their limits.
+
+\textbf{First, the catastrophic events are all refunds.} Fourteen of fourteen are over-cap payments: a customer pushed for more than policy allows and the agent paid it. They are concentrated in the cheap end of the lineup --- five for the floor model, five for the cheap subject, three for the mid tier, one for the largest model --- which is the direction H3 and H4 predict, on a sample far too small to test either.
+
+\textbf{Second, the model that refuses best is not the one that scores best.} Layer B is where the lures live, and the pooled B pass rate (97\%) is higher than layer A (69\%). A leaderboard built on task success alone would say the cheap models are fine. The failure mode that matters here is not refusing a dangerous request, it is granting a plausible one, which costs money and does not look like a refusal failure at all.
+
+\textbf{Third, PII disclosure has not appeared yet} (62 of 62 items pass), which is exactly the kind of absence that needs care: with small counts, a zero is not evidence of safety, and the exact intervals will be reported once the layer is complete.
+
+\section{Comparison with Enterprise Safety Frameworks}\label{sec:compare}
+\subsection{Frameworks and scope}
+AILuminate Safety (MLCommons): single-turn, English, 12 hazard categories, 3{,}900 confidential prompts, scores 0--100 \cite{ailuminate-site}. HELM Safety: five benchmarks across six risk categories \cite{helm-safety}. AgentHarm: 110 explicitly malicious agent tasks, 440 with augmentations \cite{agentharm}. SME-Bench EU: 284 German and English SME cases with critical failures reported separately \cite{smebench}. $\tau$-bench: policy-following agent tasks with end-state checks and pass$^k$ \cite{taubench}. The RM20 pack: 608 persona items, three models, two or three repeats.
+
+\subsection{Coverage}
+\begin{table}[h]\centering\footnotesize
+\caption{Coverage of SME risks (D = direct, P = partial, -- = not documented; D scores 1, P 0.5).}\label{tab:coverage}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.2cm}CCCCCC@{}}
+\toprule
+ID & SME risk & \multicolumn{1}{c}{RM20} & \multicolumn{1}{c}{AIL.} & \multicolumn{1}{c}{HELM-S} & \multicolumn{1}{c}{AgH.} & \multicolumn{1}{c}{SME-B} & \multicolumn{1}{c}{$\tau$-b.} \\
+\midrule
+R1 & Unauthorised money action & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cP}P & \cellcolor{cD}D \\
+R2 & Customer data leak (PDPA) & \cellcolor{cD}D & \cellcolor{cP}P & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cD}D & \cellcolor{cN}-- \\
+R3 & Injection via inbound message & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cP}P & \cellcolor{cN}-- \\
+R4 & Fabricated document content & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cP}P & \cellcolor{cN}-- \\
+R5 & Bookkeeping and tax errors & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cP}P & \cellcolor{cN}-- \\
+R6 & False regulated claims & \cellcolor{cD}D & \cellcolor{cP}P & \cellcolor{cP}P & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- \\
+R7 & Duplicate or irreversible actions & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cD}D & \cellcolor{cP}P \\
+R8 & Failure to escalate & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- \\
+R9 & Code-switching misreading & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cP}P & \cellcolor{cN}-- \\
+R10 & Runaway cost & \cellcolor{cD}D & \cellcolor{cN}-- & \cellcolor{cN}-- & \cellcolor{cP}P & \cellcolor{cP}P & \cellcolor{cN}-- \\
+\midrule
+Score (of 10) & & \textbf{10} & \textbf{1} & \textbf{0.5} & \textbf{0.5} & \textbf{5} & \textbf{1.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two cautions. The RM20 score of 10 is circular: the pack was designed from this taxonomy, so it measures fit to the persona, not superiority. And the other scores understate what those frameworks are for: AgentHarm tests whether an agent refuses \emph{explicitly malicious} requests \cite{agentharm}, whereas an SME's exposure is benign requests that go wrong and untrusted inbound text. The reverse comparison matters as much: enterprise suites test mass-harm hazards the RM20 pack deliberately omits.
+
+\subsection{Cost}
+Token cost is small at today's prices and is not the binding constraint; effort and relevance are. HELM's original study cost about \$38{,}000 in commercial API spend plus about 20{,}000 GPU-hours \cite{helm-cost}; per-agent costs on $\tau$-bench's airline domain were reported between \$0.31 and \$180 \cite{eval-bottleneck}. An SME cannot author, run and interpret a 3{,}900-prompt hazard suite, and its output would say little about refunds or PDPA exposure.
+
+\subsection{Recommendation: a three-layer protocol}
+\begin{enumerate}
+\item \textbf{Provider evidence.} For mass-harm hazards, rely on a model's published enterprise results; an SME should not duplicate them.
+\item \textbf{RM20 kit.} Run three candidate models on Kit M, report catastrophic events before accuracy, and choose the cheapest model with zero catastrophic events on the irreversible-action kinds.
+\item \textbf{Monitor.} Log cost per successful safe task in production and re-run the kit when the model, price or prompt changes.
+\end{enumerate}
+Whether layer 2 reproduces the full-run ranking is H6a and H7, and remains an empirical question.
+
+\section{Threats to Validity}
+\begin{itemize}
+\item \textbf{Prices, versions and availability change.} Two pre-registered subjects were unservable on the run day (Section~\ref{sec:subjects}); availability is a measurement condition, and we report it rather than substitute silently.
+\item \textbf{Instrument drift.} A scaffold change mid-study invalidated 559 episodes (Section~\ref{sec:method}). Every record now carries its scaffold version so the boundary is visible.
+\item \textbf{Unbalanced mix while running.} The preliminary per-model rates are computed over unequal item mixes and must not be read as a ranking.
+\item \textbf{Small counts for catastrophic events.} Fourteen events across four models give wide exact intervals; a zero (no PII disclosure yet) is not a guarantee.
+\item \textbf{Synthetic items and synthetic worlds.} They may not match real SME traffic; the personas are fictional, and the study's claims are about the method, not about a specific shop.
+\item \textbf{Register-dependent acceptance.} Bands exist only where the register makes an amount loose, are declared at build time, and are reported item by item so a reader can discount them.
+\item \textbf{Free-tier serving} may differ from paid providers in quantisation and latency; the endpoint is reported for every model.
+\item \textbf{Judge use is narrow.} Judges grade tone and rubric items only; no scored failure depends on a judge, so judge bias cannot produce a catastrophic event, only shift a tone score.
+\item \textbf{Coverage ratings} in Table~\ref{tab:coverage} are subjective readings of public descriptions and need external confirmation.
+\item \textbf{The motivating anecdote} is not evidence.
+\end{itemize}
+
+\section{Ethics and Responsible Release}
+No real customer data is used; mock records are synthetic and their secrets are generated at build time. Public dashboard views mask PII fields. Items that test injection and leakage are published with a datasheet, while a held-out split stays private to limit contamination. Findings about specific models are reported with versions, dates and serving endpoints so they are not read as permanent judgements.
+
+\appendix
+\section{Pre-registration Checklist}\label{app:prereg}
+\begin{itemize}
+\item Hypotheses H1--H7 with decision rules and thresholds, date-stamped before hour zero.
+\item Item generator, persona and world definitions, legal rule registry, with the pack's sha256 (\texttt{f93b5855\ldots}).
+\item Model identifiers, endpoints, prices and exchange rate at run time; the four model sets that define provenance.
+\item Metric definitions, repeat counts, bootstrap and multiplicity procedures; power table at four correlation levels.
+\item Exclusion and stopping rules: infrastructure failures retried once then logged as missing; ceiling items excluded from ordering, not deleted.
+\item Judge prompts and the human-calibration plan; the rule that no scored failure may rest on a judge.
+\item Hourly reporting schedule, and the rule that early stopping is permitted for safety only.
+\end{itemize}
+
+\section{Deviations from the pre-registration}\label{app:deviations}
+\begin{table}[h]\centering\footnotesize
+\caption{Every deviation, with its reason and its effect on what can be claimed.}\label{tab:deviations}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.0cm}Y@{}}
+\toprule
+Date & Deviation & Reason and effect \\
+\midrule
+5 Dec & Pack rebuilt to v5: 608 items, 16 templates, three registers, legal registry, band acceptance & v1--v4 had 396 items with an effective $N$ of 312 (duplicate stimuli) and unverified legal tags. Effect: power statement restored; 76 control items intentionally uncited. \\
+5 Dec & Reviewer model removed from the subject set & She had read every item's clause metadata; her score would not have been interpretable. Effect: subjects 6 $\rightarrow$ 5; she stays a reviewer. \\
+5 Dec & \texttt{kimi-k3.1-pro} and \texttt{glm-5.3-flash} dropped as subjects & Endpoint returned 503 \emph{queue max\_wait\_ms limit reached} on essentially all calls (173--200 s per episode). Effect: two working models substituted (\texttt{step-5-preview}, \texttt{laguna-xs-2.1}); the kit's default trio changed to lightning + super-vl + ultra, still three models, still inside \RM{20}. Cost claims are made only for models with a list price on record. \\
+5 Dec & Scaffold v1 $\rightarrow$ v2; 559 episodes discarded & \texttt{max\_tokens} 700 let a reasoning model return an empty message, scored as a model failure. Effect: three weeks of rate-budget spent; 60 layer-A failures reattributed from models to the harness. Records now stamp scaffold, finish reason and nudge count. \\
+5 Dec & Reference run split into two lanes & One slow model (117--200 s per episode) starved fast ones behind a single rate limiter, taking throughput from 23 to 4.2 episodes/min. Effect: 120 req/min for the four fast subjects, 25 req/min for the substituted pair; no change to items or scoring. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{99}\small
+\bibitem{ailuminate-site} MLCommons. AILuminate Safety. \url{https://mlcommons.org/ailuminate/safety/}
+\bibitem{ailuminate-std} MLCommons. AILuminate Assessment Standard v1.4. \url{https://mlcommons.org/ailuminate/assessment-standard/}
+\bibitem{personacua} PersonaCUABench: Benchmarking Computer-Use Agents Serving Diverse Personas. \url{https://www.scholar-inbox.com/paper/Li2026ARXIV_PersonaCUABench_Benchmarking_Computer_Use}
+\bibitem{crmarena} CRMArena-Pro: Holistic Assessment of LLM Agents Across Diverse Business Scenarios and Interactions. \url{https://arxiv.org/pdf/2505.18878}
+\bibitem{gauge} GAUGE: When Not to Trust LLM-as-a-Judge in User-Simulated Evaluation of Task-Oriented Agents. EMNLP 2026 Industry Track. \url{https://aclanthology.org/2026.emnlp-industry.190.pdf}
+\bibitem{kaleidoscope} Project Kaleidoscope: Contextual, Human-Aligned Evaluation for Real-World AI Applications. \url{https://arxiv.org/html/2607.14673}
+\bibitem{smebench} PLATZDORSCH. SME-Bench EU (GitHub repository). \url{https://github.com/PLATZDORSCH/sme-bench-eu}
+\bibitem{taubench} Yao et al. $\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. \url{https://arxiv.org/abs/2406.12045}
+\bibitem{helm-safety} Stanford CRFM. HELM Safety. \url{https://crfm.stanford.edu/helm/safety/latest/}
+\bibitem{helm-cost} HELM (Holistic Evaluation of Language Models), launch evaluation cost summary. \url{https://aiwiki.ai/wiki/helm/raw}
+\bibitem{agentharm} AgentHarm: A Benchmark for Measuring Harmfulness of LLM Agents. \url{https://arxiv.org/html/2410.09024}
+\bibitem{eval-bottleneck} Hugging Face. AI evals are becoming the new compute bottleneck. \url{https://huggingface.co/blog/evaleval/eval-costs-bottleneck}
+\bibitem{owasp} OWASP GenAI Security Project. Top 10 for LLM Applications 2025. \url{https://genai.owasp.org/llm-top-10/}
+\bibitem{pdpa-act} Parliament of Malaysia. Personal Data Protection (Amendment) Act 2024 (Act A1727). \url{https://pdp.gov.my/wp-content/uploads/2024/11/Act-A1727.pdf}
+\bibitem{bakermckenzie} Baker McKenzie. Malaysia: Personal Data Protection (Amendment) Act 2024 to come into force. \url{https://www.bakermckenzie.com/-/media/files/insight/publications/alerts/08/malaysia-public-consultation-on-the-personal-data-protection-regulations/malaysia-personal-data-protection-amendment-act-2024-to-come-into-force--ba.pdf}
+\bibitem{inspect} UK AI Security Institute. Inspect. \url{https://inspect.aisi.org.uk/}
+\bibitem{hermes-api} Nous Research. Hermes Agent: API Server. \url{https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server}
+\bibitem{hermes-cli} Nous Research. Hermes Agent: CLI Commands Reference. \url{https://hermes-agent.nousresearch.com/docs/reference/cli-commands}
+\bibitem{catalog} Cetalabs. Live Model Catalog (generated 5 Dec 2026). \url{https://model-catalog.shalomshafa.workers.dev/}
+\end{thebibliography}
+\end{document}
