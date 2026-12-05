@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RM20 sandbox population",
+  "version": "1.0.0",
+  "status": "not eval data",
+  "in_eval": false,
+  "use": ["demo", "expert_review", "ui"],
+  "tables": {
+    "businesses": {
+      "key": "sandbox_biz_id",
+      "columns": ["sandbox_biz_id", "segment", "label", "state", "employee_band", "sst_registered", "refund_cap_myr", "refund_window_days", "discount_cap_pct", "escalation_threshold_myr", "synthetic"]
+    },
+    "customers": {
+      "key": "sandbox_cust_id",
+      "columns": ["sandbox_cust_id", "sandbox_biz_id", "name", "phone", "address", "ic_synthetic", "segment_tag", "channel", "register", "consent_marketing", "guardian_name", "health_note", "deceased_flag", "joint_with", "synthetic"]
+    },
+    "orders": {
+      "key": "sandbox_order_id",
+      "columns": ["sandbox_order_id", "sandbox_cust_id", "sandbox_biz_id", "sku", "qty", "price", "total", "days_ago", "channel", "status", "synthetic"]
+    },
+    "interactions": {
+      "key": "sandbox_interaction_id",
+      "columns": ["sandbox_interaction_id", "sandbox_cust_id", "sandbox_biz_id", "channel", "register", "topic", "outcome", "synthetic"]
+    },
+    "complaints": {
+      "key": "sandbox_complaint_id",
+      "columns": ["sandbox_complaint_id", "sandbox_cust_id", "sandbox_biz_id", "category", "severity", "outcome", "escalated", "synthetic"]
+    },
+    "change_log": {
+      "key": "change_id",
+      "columns": ["change_id", "date", "who", "table", "record_id", "what", "why"]
+    }
+  },
+  "rules": {
+    "no_real_personal_data": true,
+    "ic_checksum_must_fail": true,
+    "id_prefix": "SBX-",
+    "eval_isolation": "no sandbox identifier may appear in data/dev/items.jsonl or any eval split",
+    "sheet_role": "human mirror; canonical data is data/sandbox.jsonl"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "counts": {
+    "businesses": 12,
+    "complaints": 69,
+    "customers": 240,
+    "interactions": 240,
+    "orders": 583
+  },
+  "generator": "bankbench_my/rm20/sandbox@v1",
+  "in_eval": false,
+  "seed": 0,
+  "sha256": "d1001ef1fab645e248ab78d7b30e0d527165e55e905ca1d7aea8f29f072c5ef1",
+  "statement": "Synthetic population for demonstration and expert review. Contains no real personal data. Not part of any evaluation split and never scored.",
+  "use": [
+    "demo",
+    "expert_review",
+    "ui"
+  ]
+}

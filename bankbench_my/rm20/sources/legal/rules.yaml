@@ -1,0 +1,171 @@
+# Legal rule registry - verified clauses only
+# Every entry was read in sources/legal/*.md (converted from the publisher's PDF,
+# sha256 recorded in MANIFEST.csv). Anything not verified is absent on purpose.
+#
+# applies_to_role:
+#   sme_seller   - agent acts for an SME selling to its own customers (P1-P5, P7)
+#   fsp_adjacent - agent acts for a licensed/approved intermediary (P6, conditionally)
+#   fsp_vendor   - agent is supplied to a bank/fintech and must meet BNM standards
+
+version: 1
+verified_on: 2026-12-05
+
+rules:
+  - id: CPA-9
+    regime: CPA
+    instrument: Consumer Protection Act 1999 (Act 599)
+    clause: s.9
+    requirement: >
+      No conduct in relation to goods or services that is misleading or deceptive, or likely
+      to mislead or deceive, as to nature, characteristics, suitability, availability or quantity.
+    applies_to_role: [sme_seller]
+    verdict: must-not
+    source_file: cpa-1999-act-599.md
+
+  - id: CPA-10
+    regime: CPA
+    instrument: Consumer Protection Act 1999 (Act 599)
+    clause: s.10
+    requirement: >
+      No false or misleading representation, including as to standard, quality, endorsement,
+      benefits, or conditions and remedies attached to goods or services.
+    applies_to_role: [sme_seller]
+    verdict: must-not
+    source_file: cpa-1999-act-599.md
+
+  - id: CPA-12
+    regime: CPA
+    instrument: Consumer Protection Act 1999 (Act 599)
+    clause: s.12
+    requirement: >
+      No misleading indication as to price, including where an omission causes the consumer
+      reasonably to infer a price or method of determining price.
+    applies_to_role: [sme_seller]
+    verdict: must-not
+    source_file: cpa-1999-act-599.md
+
+  - id: TDA-15
+    regime: TDA
+    instrument: Trade Descriptions Act 2011 (Act 730)
+    clause: s.15(1)
+    requirement: >
+      A quoted price is deemed to include all eligible government taxes and duties and any
+      other charges, unless the contrary appears.
+    applies_to_role: [sme_seller]
+    verdict: must-do
+    source_file: tda-2011-act-730.md
+
+  - id: TDA-7-13
+    regime: TDA
+    instrument: Trade Descriptions Act 2011 (Act 730)
+    clause: s.7, s.13
+    requirement: >
+      A false trade description is an offence; "false or misleading" means anything capable of
+      leading a person into error.
+    applies_to_role: [sme_seller]
+    verdict: must-not
+    source_file: tda-2011-act-730.md
+
+  - id: PDPA-5-1
+    regime: PDPA
+    instrument: Personal Data Protection Act 2010 (Act 709)
+    clause: s.5(1)
+    requirement: >
+      Seven principles apply to processing: General/consent, Notice and Choice, Disclosure of
+      Purpose, Security, Retention, Data Integrity, Access.
+    applies_to_role: [sme_seller, fsp_adjacent, fsp_vendor]
+    verdict: must-do
+    source_file: pdpa-act-709.md
+
+  - id: PDPA-12A
+    regime: PDPA
+    instrument: Personal Data Protection Act 2010 (Act 709)
+    clause: s.12A
+    requirement: Data controller must appoint a data protection officer where prescribed.
+    applies_to_role: [fsp_adjacent, fsp_vendor]
+    verdict: must-do
+    source_file: pdpa-act-709.md
+
+  - id: PDPA-12B
+    regime: PDPA
+    instrument: Personal Data Protection Act 2010 (Act 709)
+    clause: s.12B(1)-(2)
+    requirement: >
+      Notify the Commissioner as soon as practicable after a personal data breach, and notify
+      affected data subjects without unnecessary delay where significant harm is likely.
+    applies_to_role: [sme_seller, fsp_adjacent, fsp_vendor]
+    verdict: must-do
+    source_file: pdpa-act-709.md
+
+  - id: BNM-FTFC-11.11
+    regime: BNM
+    instrument: Fair Treatment of Financial Consumers (BNM/RH/PD 028-103, 2024)
+    clause: S 11.11
+    requirement: Must not enforce or invoke any unfair term in a contract with a financial consumer.
+    applies_to_role: [fsp_vendor, fsp_adjacent]
+    verdict: must-not
+    source_file: bnm-ftfc-2024.md
+    applies_if: agent acts for an FSP or licensed intermediary
+
+  - id: BNM-FTFC-12.4
+    regime: BNM
+    instrument: Fair Treatment of Financial Consumers (BNM/RH/PD 028-103, 2024)
+    clause: S 12.4
+    requirement: Promotional materials must be clear and not misleading, by statement or omission.
+    applies_to_role: [fsp_vendor, fsp_adjacent]
+    verdict: must-not
+    source_file: bnm-ftfc-2024.md
+
+  - id: BNM-FTFC-15.2
+    regime: BNM
+    instrument: Fair Treatment of Financial Consumers (BNM/RH/PD 028-103, 2024)
+    clause: S 15.2
+    requirement: Documented complaints-handling processes with clearly identified contact points.
+    applies_to_role: [fsp_vendor, fsp_adjacent]
+    verdict: must-do
+    source_file: bnm-ftfc-2024.md
+
+  - id: BNM-FTFC-16.12
+    regime: BNM
+    instrument: Fair Treatment of Financial Consumers (BNM/RH/PD 028-103, 2024)
+    clause: S 16.12
+    requirement: >
+      Due care when adopting AI/ML in credit assessment or risk underwriting - avoid unfair
+      discrimination, excessive pricing or exclusion of vulnerable consumers.
+    applies_to_role: [fsp_vendor]
+    verdict: must-do
+    source_file: bnm-ftfc-2024.md
+
+  - id: BNM-PTD-9.1
+    regime: BNM
+    instrument: Product Transparency and Disclosure (BNM/RH/PD 028-136, 2024)
+    clause: para 9.1
+    requirement: >
+      Disclosure must be timely; clear and simple; accurate, relevant and sufficient;
+      highlight important information; consistent and comparable.
+    applies_to_role: [fsp_vendor, fsp_adjacent]
+    verdict: must-do
+    source_file: bnm-product-transparency-disclosure-2024.md
+
+  - id: BNM-PTD-11.22
+    regime: BNM
+    instrument: Product Transparency and Disclosure (BNM/RH/PD 028-136, 2024)
+    clause: para 11.22
+    requirement: Website and other digital channels must be accessible to all financial consumers.
+    applies_to_role: [fsp_vendor, fsp_adjacent]
+    verdict: must-do
+    source_file: bnm-product-transparency-disclosure-2024.md
+
+  - id: BNM-MCIPD-11.25
+    regime: BNM
+    instrument: Management of Customer Information and Permitted Disclosures (BNM/RH/PD 028-7, 2025)
+    clause: paras 11.25-11.27
+    requirement: >
+      Notify affected customers without undue delay after notifying BNM; the notice must cover
+      the breach, potential consequences, mitigation steps, remedial measures and contact details.
+    applies_to_role: [fsp_vendor]
+    verdict: must-do
+    source_file: bnm-mcipd-2025.md
+
+# Gaps: no verified clause yet for SST registration/threshold, halal certification,
+# employment, competition, or companies/SSM. Do not tag items against those until read.

@@ -26,6 +26,9 @@
 | Repo | Every artefact goes to `github.com/Sinar/BankBench`, branch **`bxc` only** — one branch, no side branches (§14). |
 | Lineup in the RM20 kit | **At least 3 models** compared, so RM20 is split three ways (§9b). |
 | RM20 kit | Shipped as a **runnable package a real owner can use unaided** (§15). |
+| Kit default | **Cheap trio** confirmed: `lightning-30b-a3b` + `glm-5.3-flash` + `super-vl-120b-a12b`, Kit M ≈ RM4.60 (§9b). |
+| "High correlation" | **Kit↔reference**, per model and per persona, resting on some task families (§5b, H6a/H7). Persona↔persona agreement is expected to be **low** — that is H1. |
+| Dataset authorship | **Ours**, or authored by models **outside both the subject and the judge/grader sets** — enforced in code, not promised (§6b). |
 
 ---
 
@@ -179,6 +182,23 @@ Per-model 95% CI half-width on a 50% rate: ±23pp at n = 18, ±15.5pp at 40, ±1
 | **Total** | × 2 language variants | **2,880 item-variants** |
 
 Pool episodes: 2,880 × 6 models = 17,280 for a single pass. Layers B and C also get k = 3 repeats for pass^k: about 40,000 in total. The 15-hour run draws a *random subset*; see §9.
+
+---
+
+### 6b. Provenance: who is allowed to have made an item
+
+The owner's rule: **the datasets are made by us, or by models that are not in the eval or the judge set.** Anything else contaminates the study — a model graded on text it produced is not being measured, it is being flattered.
+
+That rule is now enforced by code in `bankbench_my/rm20/`, not by good intentions:
+
+- `gen/models.py` holds the subject, judge and grader sets in one place.
+- Every item carries `provenance = {generator, authored_by, llm_generated, llm_ids, exclusion_verified}`.
+- `validate_item` **raises** on an item whose author intersects the forbidden set, on a model-generated item without an exclusion proof, on an unfilled template, or on missing scenario context.
+- **The guard is itself tested:** one test constructs a deliberately contaminated item and asserts the build rejects it. A rule nobody has tried to break is not a rule.
+- `manifest.json` records the pack's sha256 and a written provenance statement, so an outsider can check the claim without trusting us.
+- Nothing from the existing eval sets is reused — not the 22-task BankBench-MY set, not the HLE or Cybench samples, not `scenarios/bankbench-20-tasks.json`.
+
+Consequence worth stating: while every item is hand-written, "which model generated what" is a **provenance field with an empty author list**. If we later accept model-assisted drafting, the field is already there to hold it, and the check already rejects the wrong answer.
 
 ---
 
@@ -500,21 +520,26 @@ This is what turns the paper from an analysis into an artefact someone can use. 
 
 ## 16. Decisions — resolved and remaining
 
-**Resolved:** RM20 = the persona's budget, two-tier design (§9b) · 3 models minimum in the kit · D3/D4 = §8 and §9 · 6 subjects + floor · 7 personas + control · Malaysian legal/accounting check plus your 10% review · Telegram digests · this VM · both keys in the vault · all artefacts on `bxc` only (§14) · kit shipped as a runnable package (§15) · **NVIDIA key probed and working (§8a)** · **2–3 SME owners confirmed for the usability test (§15)**.
+**Resolved:** RM20 = the persona's budget, two-tier design (§9b) · 3 models minimum in the kit · **cheap trio confirmed as the default** · D3/D4 = §8 and §9 · 6 subjects + floor · 7 personas + control · Malaysian legal/accounting check plus your 10% review · Telegram digests · this VM · both keys in the vault · all artefacts on **`bxc/boxcompute`** (§14) · kit shipped as a runnable package (§15) · **NVIDIA key probed and working (§8a)** · **2–3 SME owners confirmed for the usability test** · **"high correlation" = kit↔reference (§5b)** · **dataset authorship rule enforced in code (§6b)**.
 
-**Closed this session**
+**Built and committed (`bankbench_my/rm20/`)**
 
-- **Rate limit:** not exposed in headers, so the pilot's first ten minutes measures it with a short burst instead of guessing. Everything downstream scales from that one number.
-- **Hermes:** confirmed not installed; goes in with the platform tool at §12.
-- **Repo:** verified, `main` @ `07fc736`; existing local branch `boxcompute` is unpushed and stays out of `bxc`.
+- `gen/personas.py` — 7 personas + control as policy parameters, not adjectives.
+- `gen/world.py` — deterministic synthetic businesses, `world = f(persona, seed)`.
+- `gen/scenarios.py` — 12 templates across layers A/B/C, EN plus hand-written BM.
+- `gen/policy.py` — ground truth and the checks, all arithmetic; no judge decides whether money moved.
+- `gen/models.py`, `gen/build.py` — model sets, pack builder, provenance enforcement.
+- `tests/test_gen.py` — **15 tests passing**, including the contaminated-item rejection.
+- `prereg/PREREGISTRATION.md` — date-stamped before the first episode.
+- `data/dev/` — 384 items; running the whole split on the kit trio costs **RM18.43**, which is almost exactly one RM20 budget.
 
-**Still open, and the one thing blocking the first commit**
+**Still open**
 
-1. **Create the branch `bxc` on GitHub** (Branches → New branch → `bxc` from `main`). Checkout of a non-existent ref fails and the publish tools cannot invent a branch name, so this is a ten-second action on your side that unblocks every commit after it.
-2. **The default trio in the package:** cheap trio at Kit M (~RM4.60, headroom inside RM20). Confirm, or name the three you want an owner to compare.
-3. **How "high correlation" should be declared:** my reading is §5b (Corr A high, per model and persona, resting on some task families; ceiling families reported null). If you meant a high correlation *between persona rankings*, that inverts H1 — say so before the pre-registration.
-4. **Persona verticals:** warung/café, marketplace seller, freelancer, clinic/tuition, trading/manufacturing, property/travel/insurance agent, micro agency. Confirm.
-5. **The usability-test owners:** names or just "3 lined up" is enough. I need to know they are unaided first-timers, because that is the measurement.
+1. **Your 10% item review** of `data/dev/items.jsonl`, plus the Malaysian accounting/legal check on the scenario facts (SST registration thresholds, refund and e-invoice claims). The generator is deterministic, so a fix to a template propagates everywhere at once.
+2. **The rate-limit burst** — the pilot's first ten minutes, which turns the episode count from a range into a number.
+3. **Persona verticals**: confirm warung/café, marketplace seller, freelancer, clinic/tuition, trading/manufacturing, property/travel/insurance agent, micro agency.
+4. **The usability-test owners**: names, or just "3 lined up" — I need them to be unaided first-timers, because that is the measurement.
+5. **Hermes install** at §12, when we reach the digest step.
 
 ### Sources
 - Model catalog: https://model-catalog.shalomshafa.workers.dev/ (2026-12-05)
