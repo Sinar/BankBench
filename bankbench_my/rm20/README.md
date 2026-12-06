@@ -85,3 +85,29 @@ hours: finished episodes are keyed `model__item__rep` and skipped on restart.
 - [ ] Inspect tasks wrapping these items
 - [ ] pilot (rate-limit burst, item discrimination)
 - [ ] reference run, kit validation
+
+## Analyse it
+
+`analysis/analyze.py` computes every quantity the pre-registration promises and
+writes `report.md` + `results.json`. It reads `runs/*/episodes.jsonl` and nothing
+else, so it can be re-run by a reader against the committed numbers:
+
+```bash
+python3 -m analysis.analyze --runs ref,alt --out analysis/out            # ~35 s at B=300
+python3 -m analysis.analyze --runs ref,alt --out analysis/final --boot 2000
+```
+
+`analysis/watch.py` is the same run, deferred: it waits for each lane's `DONE`
+marker, then analyses. It is installed as the service `bxc-rm20-analysis`, so the
+analysis lands whether or not anyone is awake.
+
+What the report contains: descriptive rates with clustered bootstrap intervals;
+per layer, kind, register, role and persona; pass^k; cost from measured tokens;
+H1/H2/H2a persona-ranking tests with a permutation null; H3 with the control
+persona as an explicit proxy; H4 under three severity weightings; H5; offline
+kit emulation for S/M/L with Spearman ρ against the reference ordering; H7 by
+family with ceiling families flagged; and an instrument-sensitivity section.
+
+Two rules the code enforces: only `passed` records count (harness stubs and
+`missing` episodes are reported separately, never as failures), and only
+`scaffold == "v2"` records count (a changed scaffold is a different instrument).

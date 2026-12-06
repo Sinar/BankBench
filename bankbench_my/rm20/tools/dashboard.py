@@ -80,6 +80,10 @@ def index():
             eid = r.get("episode_id")
             if eid in seen:
                 continue
+            # Harness stubs from a crashed worker carry only an error string: they are
+            # not episodes, and counting them would inflate every denominator.
+            if "passed" not in r and "missing" not in r:
+                continue
             seen.add(eid)
             rows.append({k: r.get(k) for k in (
                 "episode_id", "model", "item_id", "rep", "persona_id", "layer",

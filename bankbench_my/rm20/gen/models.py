@@ -58,6 +58,17 @@ PRICES_MYR_PER_EPISODE = {  # 25k in / 3k out, fx 4.2, catalog 2026-12-05
 }
 
 
+# List prices in USD per million tokens (in, out), catalog 2026-12-05. Kept beside
+# the per-episode MYR figures above because the analysis recomputes cost from
+# *measured* tokens, and several models have no price on record at all.
+PRICES_USD_PER_MTOK = {
+    "nvidia/nemotron-3.5-lightning-30b-a3b": (0.06, 0.16),
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": (0.15, 0.47),
+    "nvidia/nemotron-3-ultra-550b-a55b": (0.50, 2.15),
+    "thinkingmachines/inkling-2-small": (0.15, 0.50),
+}
+FX_MYR_PER_USD = 4.2  # catalog convention, not an official peg
+
 def price(model: str) -> float:
     if model not in PRICES_MYR_PER_EPISODE:
         raise KeyError(f"no price on record for {model}; add it before using it")
