@@ -76,6 +76,14 @@ def main(argv=None):
         print("analysis failed; leaving no COMPLETE marker so a restart retries")
         return res.returncode
 
+    # Send the report if a mail config exists; never let a mail failure lose the run.
+    mail = [sys.executable, "-m", "analysis.mail", "--report", os.path.join(args.out, "report.md"),
+            "--attach", os.path.join(args.out, "results.json"),
+            "--subject", "RM20 SME eval — analysis complete (all lanes)"]
+    mres = subprocess.run(mail, cwd=ROOT, capture_output=True, text=True)
+    sys.stdout.write(mres.stdout[-1500:])
+    sys.stderr.write(mres.stderr[-800:])
+
     docs = os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)
     src = os.path.join(args.out, "report.md")
