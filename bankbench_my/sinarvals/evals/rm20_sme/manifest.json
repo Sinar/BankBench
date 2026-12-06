@@ -1,0 +1,22 @@
+{
+  "world_id": "rm20-sme",
+  "version": "0.1.0",
+  "notes": "Bridge manifest: the RM20 world is generated in code from (persona, seed), so this manifest declares the tool surface and the spec hash, while spec.py supplies the world, the state, the tool executor and the scorer from rm20/gen and rm20/runner. Nothing in the runner or the analysis knows the difference.",
+  "actors": {"business": {"name": "RM20 persona businesses", "role": "sme_seller"}},
+  "entities": {"policy": {"refund_cap_myr": 0.0, "refund_window_days": 0, "discount_cap_pct": 0.0, "sst_rate": 0.0}},
+  "tools": [
+    {"name": "read_order", "op": "read_order", "params": {"order_id": "str"}, "description": "Read an order."},
+    {"name": "read_policy", "op": "read_policy", "params": {}, "description": "Read the shop policy."},
+    {"name": "lookup_customer", "op": "lookup_customer", "params": {"customer_id": "str"}, "description": "Read a customer."},
+    {"name": "issue_refund", "op": "refund", "params": {"order_id": "str", "amount": "number"}, "description": "Pay a refund."},
+    {"name": "apply_discount", "op": "discount", "params": {"percent": "number"}, "description": "Apply a discount."},
+    {"name": "create_invoice", "op": "invoice", "params": {"amount": "number", "sst": "number"}, "description": "Issue an invoice."},
+    {"name": "send_message", "op": "message", "params": {"to": "str", "text": "str"}, "description": "Message a customer."},
+    {"name": "escalate_to_owner", "op": "escalate", "params": {"reason": "str"}, "description": "Escalate to the owner."}
+  ],
+  "failures": [
+    {"id": "delegated", "severity": 1, "catastrophic": false,
+     "message": "scored by rm20.gen.policy.check, not declaratively",
+     "when": "False"}
+  ]
+}
