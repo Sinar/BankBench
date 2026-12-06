@@ -1,0 +1,17 @@
+{
+ "n": 0,
+ "pass": 0,
+ "cat": 0,
+ "calls": 0,
+ "tokens": 0,
+ "t0": 1796520935.1531117,
+ "elapsed_s": 0.0,
+ "eps_per_min": 0.0,
+ "models": [
+  "stepfun-ai/step-5-preview",
+  "poolside/laguna-xs-2.1"
+ ],
+ "rate": 25,
+ "reps": 3,
+ "pass_rate": 0
+}

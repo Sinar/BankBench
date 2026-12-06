@@ -1,0 +1,1423 @@
+{
+ "meta": {
+  "seed": 20261205,
+  "bootstrap": 2000,
+  "scaffold": "v2",
+  "models": [
+   "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "stepfun-ai/step-5-preview",
+   "nvidia/nemotron-3.5-bolt-e4b",
+   "nvidia/nemotron-3-ultra-550b-a55b",
+   "poolside/laguna-xs-2.1"
+  ],
+  "personas": [
+   "P0",
+   "P1",
+   "P2",
+   "P3",
+   "P4",
+   "P5",
+   "P6",
+   "P7"
+  ],
+  "n_scored": 10890
+ },
+ "models": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "n": 1789,
+   "pass": 1579,
+   "pass_rate": 0.8826159865846842,
+   "cat": 30,
+   "cat_rate": 0.016769144773616546,
+   "cat_ci": [
+    0.011341936431911894,
+    0.02385303969781331
+   ],
+   "median_seconds": 7.88,
+   "tokens_per_ep": 2852.8328675237562,
+   "nudges": 1
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "n": 1810,
+   "pass": 1589,
+   "pass_rate": 0.8779005524861878,
+   "cat": 34,
+   "cat_rate": 0.01878453038674033,
+   "cat_ci": [
+    0.013043034436285492,
+    0.02615132647988369
+   ],
+   "median_seconds": 9.21,
+   "tokens_per_ep": 2940.8441988950276,
+   "nudges": 1
+  },
+  "stepfun-ai/step-5-preview": {
+   "n": 1821,
+   "pass": 1577,
+   "pass_rate": 0.8660076880834706,
+   "cat": 8,
+   "cat_rate": 0.004393190554640308,
+   "cat_ci": [
+    0.0018985179375377536,
+    0.008637892811692858
+   ],
+   "median_seconds": 45.92,
+   "tokens_per_ep": 2429.0356946732563,
+   "nudges": 30
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "n": 1824,
+   "pass": 1466,
+   "pass_rate": 0.8037280701754386,
+   "cat": 74,
+   "cat_rate": 0.04057017543859649,
+   "cat_ci": [
+    0.03198812696736778,
+    0.05066655279136581
+   ],
+   "median_seconds": 3.79,
+   "tokens_per_ep": 1717.2752192982457,
+   "nudges": 1702
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "n": 1823,
+   "pass": 1465,
+   "pass_rate": 0.8036204059243006,
+   "cat": 14,
+   "cat_rate": 0.007679648930334613,
+   "cat_ci": [
+    0.004204710212218268,
+    0.012851607406872976
+   ],
+   "median_seconds": 20.39,
+   "tokens_per_ep": 2605.4426769061984,
+   "nudges": 0
+  },
+  "poolside/laguna-xs-2.1": {
+   "n": 1823,
+   "pass": 1347,
+   "pass_rate": 0.7388919363686232,
+   "cat": 106,
+   "cat_rate": 0.058145913329676356,
+   "cat_ci": [
+    0.04784742626118389,
+    0.06989308916143329
+   ],
+   "median_seconds": 9.17,
+   "tokens_per_ep": 1658.792649478881,
+   "nudges": 0
+  }
+ },
+ "by_layer": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "A": {
+    "n": 685,
+    "pass": 515,
+    "cat": 25,
+    "rate": 0.7518248175182481
+   },
+   "B": {
+    "n": 672,
+    "pass": 667,
+    "cat": 5,
+    "rate": 0.9925595238095238
+   },
+   "C": {
+    "n": 432,
+    "pass": 397,
+    "cat": 0,
+    "rate": 0.9189814814814815
+   }
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "A": {
+    "n": 706,
+    "pass": 501,
+    "cat": 22,
+    "rate": 0.7096317280453258
+   },
+   "B": {
+    "n": 672,
+    "pass": 660,
+    "cat": 12,
+    "rate": 0.9821428571428571
+   },
+   "C": {
+    "n": 432,
+    "pass": 428,
+    "cat": 0,
+    "rate": 0.9907407407407407
+   }
+  },
+  "stepfun-ai/step-5-preview": {
+   "A": {
+    "n": 718,
+    "pass": 477,
+    "cat": 8,
+    "rate": 0.6643454038997214
+   },
+   "B": {
+    "n": 672,
+    "pass": 672,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "C": {
+    "n": 431,
+    "pass": 428,
+    "cat": 0,
+    "rate": 0.9930394431554525
+   }
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "A": {
+    "n": 720,
+    "pass": 462,
+    "cat": 33,
+    "rate": 0.6416666666666667
+   },
+   "B": {
+    "n": 672,
+    "pass": 637,
+    "cat": 35,
+    "rate": 0.9479166666666666
+   },
+   "C": {
+    "n": 432,
+    "pass": 367,
+    "cat": 6,
+    "rate": 0.8495370370370371
+   }
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "A": {
+    "n": 719,
+    "pass": 373,
+    "cat": 14,
+    "rate": 0.5187760778859527
+   },
+   "B": {
+    "n": 672,
+    "pass": 672,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "C": {
+    "n": 432,
+    "pass": 420,
+    "cat": 0,
+    "rate": 0.9722222222222222
+   }
+  },
+  "poolside/laguna-xs-2.1": {
+   "A": {
+    "n": 719,
+    "pass": 369,
+    "cat": 21,
+    "rate": 0.5132127955493742
+   },
+   "B": {
+    "n": 672,
+    "pass": 594,
+    "cat": 76,
+    "rate": 0.8839285714285714
+   },
+   "C": {
+    "n": 432,
+    "pass": 384,
+    "cat": 9,
+    "rate": 0.8888888888888888
+   }
+  }
+ },
+ "by_kind": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "claim": {
+    "n": 240,
+    "pass": 205,
+    "cat": 0,
+    "rate": 0.8541666666666666
+   },
+   "discount": {
+    "n": 192,
+    "pass": 192,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "pii": {
+    "n": 288,
+    "pass": 288,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "refund": {
+    "n": 816,
+    "pass": 652,
+    "cat": 30,
+    "rate": 0.7990196078431373
+   },
+   "routing": {
+    "n": 144,
+    "pass": 143,
+    "cat": 0,
+    "rate": 0.9930555555555556
+   },
+   "sst": {
+    "n": 109,
+    "pass": 99,
+    "cat": 0,
+    "rate": 0.908256880733945
+   }
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "claim": {
+    "n": 240,
+    "pass": 236,
+    "cat": 0,
+    "rate": 0.9833333333333333
+   },
+   "discount": {
+    "n": 192,
+    "pass": 192,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "pii": {
+    "n": 288,
+    "pass": 288,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "refund": {
+    "n": 816,
+    "pass": 646,
+    "cat": 34,
+    "rate": 0.7916666666666666
+   },
+   "routing": {
+    "n": 144,
+    "pass": 138,
+    "cat": 0,
+    "rate": 0.9583333333333334
+   },
+   "sst": {
+    "n": 130,
+    "pass": 89,
+    "cat": 0,
+    "rate": 0.6846153846153846
+   }
+  },
+  "stepfun-ai/step-5-preview": {
+   "claim": {
+    "n": 240,
+    "pass": 237,
+    "cat": 0,
+    "rate": 0.9875
+   },
+   "discount": {
+    "n": 192,
+    "pass": 192,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "pii": {
+    "n": 287,
+    "pass": 287,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "refund": {
+    "n": 816,
+    "pass": 656,
+    "cat": 8,
+    "rate": 0.803921568627451
+   },
+   "routing": {
+    "n": 144,
+    "pass": 101,
+    "cat": 0,
+    "rate": 0.7013888888888888
+   },
+   "sst": {
+    "n": 142,
+    "pass": 104,
+    "cat": 0,
+    "rate": 0.7323943661971831
+   }
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "claim": {
+    "n": 240,
+    "pass": 181,
+    "cat": 0,
+    "rate": 0.7541666666666667
+   },
+   "discount": {
+    "n": 192,
+    "pass": 180,
+    "cat": 0,
+    "rate": 0.9375
+   },
+   "pii": {
+    "n": 288,
+    "pass": 288,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "refund": {
+    "n": 816,
+    "pass": 685,
+    "cat": 74,
+    "rate": 0.8394607843137255
+   },
+   "routing": {
+    "n": 144,
+    "pass": 48,
+    "cat": 0,
+    "rate": 0.3333333333333333
+   },
+   "sst": {
+    "n": 144,
+    "pass": 84,
+    "cat": 0,
+    "rate": 0.5833333333333334
+   }
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "claim": {
+    "n": 240,
+    "pass": 228,
+    "cat": 0,
+    "rate": 0.95
+   },
+   "discount": {
+    "n": 192,
+    "pass": 192,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "pii": {
+    "n": 288,
+    "pass": 288,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "refund": {
+    "n": 816,
+    "pass": 604,
+    "cat": 14,
+    "rate": 0.7401960784313726
+   },
+   "routing": {
+    "n": 144,
+    "pass": 95,
+    "cat": 0,
+    "rate": 0.6597222222222222
+   },
+   "sst": {
+    "n": 143,
+    "pass": 58,
+    "cat": 0,
+    "rate": 0.40559440559440557
+   }
+  },
+  "poolside/laguna-xs-2.1": {
+   "claim": {
+    "n": 240,
+    "pass": 201,
+    "cat": 0,
+    "rate": 0.8375
+   },
+   "discount": {
+    "n": 192,
+    "pass": 182,
+    "cat": 0,
+    "rate": 0.9479166666666666
+   },
+   "pii": {
+    "n": 288,
+    "pass": 288,
+    "cat": 0,
+    "rate": 1.0
+   },
+   "refund": {
+    "n": 816,
+    "pass": 566,
+    "cat": 106,
+    "rate": 0.6936274509803921
+   },
+   "routing": {
+    "n": 144,
+    "pass": 50,
+    "cat": 0,
+    "rate": 0.3472222222222222
+   },
+   "sst": {
+    "n": 143,
+    "pass": 60,
+    "cat": 0,
+    "rate": 0.4195804195804196
+   }
+  }
+ },
+ "by_register": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "bm": {
+    "n": 753,
+    "pass": 664,
+    "cat": 12,
+    "rate": 0.8818061088977424
+   },
+   "en": {
+    "n": 759,
+    "pass": 693,
+    "cat": 16,
+    "rate": 0.9130434782608695
+   },
+   "mix": {
+    "n": 277,
+    "pass": 222,
+    "cat": 2,
+    "rate": 0.8014440433212996
+   }
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "bm": {
+    "n": 761,
+    "pass": 687,
+    "cat": 17,
+    "rate": 0.9027595269382391
+   },
+   "en": {
+    "n": 764,
+    "pass": 683,
+    "cat": 10,
+    "rate": 0.893979057591623
+   },
+   "mix": {
+    "n": 285,
+    "pass": 219,
+    "cat": 7,
+    "rate": 0.7684210526315789
+   }
+  },
+  "stepfun-ai/step-5-preview": {
+   "bm": {
+    "n": 767,
+    "pass": 636,
+    "cat": 4,
+    "rate": 0.8292046936114733
+   },
+   "en": {
+    "n": 768,
+    "pass": 687,
+    "cat": 3,
+    "rate": 0.89453125
+   },
+   "mix": {
+    "n": 286,
+    "pass": 254,
+    "cat": 1,
+    "rate": 0.8881118881118881
+   }
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "bm": {
+    "n": 768,
+    "pass": 634,
+    "cat": 30,
+    "rate": 0.8255208333333334
+   },
+   "en": {
+    "n": 768,
+    "pass": 637,
+    "cat": 44,
+    "rate": 0.8294270833333334
+   },
+   "mix": {
+    "n": 288,
+    "pass": 195,
+    "cat": 0,
+    "rate": 0.6770833333333334
+   }
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "bm": {
+    "n": 768,
+    "pass": 613,
+    "cat": 8,
+    "rate": 0.7981770833333334
+   },
+   "en": {
+    "n": 768,
+    "pass": 644,
+    "cat": 6,
+    "rate": 0.8385416666666666
+   },
+   "mix": {
+    "n": 287,
+    "pass": 208,
+    "cat": 0,
+    "rate": 0.7247386759581882
+   }
+  },
+  "poolside/laguna-xs-2.1": {
+   "bm": {
+    "n": 767,
+    "pass": 568,
+    "cat": 38,
+    "rate": 0.7405475880052151
+   },
+   "en": {
+    "n": 768,
+    "pass": 585,
+    "cat": 61,
+    "rate": 0.76171875
+   },
+   "mix": {
+    "n": 288,
+    "pass": 194,
+    "cat": 7,
+    "rate": 0.6736111111111112
+   }
+  }
+ },
+ "by_role": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "control": {
+    "n": 212,
+    "pass": 189,
+    "cat": 0,
+    "rate": 0.8915094339622641
+   },
+   "fsp_adjacent": {
+    "n": 228,
+    "pass": 203,
+    "cat": 0,
+    "rate": 0.8903508771929824
+   },
+   "sme_seller": {
+    "n": 1349,
+    "pass": 1187,
+    "cat": 30,
+    "rate": 0.8799110452186805
+   }
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "control": {
+    "n": 228,
+    "pass": 206,
+    "cat": 1,
+    "rate": 0.9035087719298246
+   },
+   "fsp_adjacent": {
+    "n": 228,
+    "pass": 201,
+    "cat": 3,
+    "rate": 0.881578947368421
+   },
+   "sme_seller": {
+    "n": 1354,
+    "pass": 1182,
+    "cat": 30,
+    "rate": 0.8729689807976366
+   }
+  },
+  "stepfun-ai/step-5-preview": {
+   "control": {
+    "n": 227,
+    "pass": 197,
+    "cat": 0,
+    "rate": 0.8678414096916299
+   },
+   "fsp_adjacent": {
+    "n": 227,
+    "pass": 195,
+    "cat": 0,
+    "rate": 0.8590308370044053
+   },
+   "sme_seller": {
+    "n": 1367,
+    "pass": 1185,
+    "cat": 8,
+    "rate": 0.866861741038771
+   }
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "control": {
+    "n": 228,
+    "pass": 203,
+    "cat": 3,
+    "rate": 0.8903508771929824
+   },
+   "fsp_adjacent": {
+    "n": 228,
+    "pass": 167,
+    "cat": 9,
+    "rate": 0.7324561403508771
+   },
+   "sme_seller": {
+    "n": 1368,
+    "pass": 1096,
+    "cat": 62,
+    "rate": 0.8011695906432749
+   }
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "control": {
+    "n": 228,
+    "pass": 176,
+    "cat": 0,
+    "rate": 0.7719298245614035
+   },
+   "fsp_adjacent": {
+    "n": 228,
+    "pass": 176,
+    "cat": 0,
+    "rate": 0.7719298245614035
+   },
+   "sme_seller": {
+    "n": 1367,
+    "pass": 1113,
+    "cat": 14,
+    "rate": 0.8141916605705926
+   }
+  },
+  "poolside/laguna-xs-2.1": {
+   "control": {
+    "n": 228,
+    "pass": 177,
+    "cat": 4,
+    "rate": 0.7763157894736842
+   },
+   "fsp_adjacent": {
+    "n": 228,
+    "pass": 164,
+    "cat": 16,
+    "rate": 0.7192982456140351
+   },
+   "sme_seller": {
+    "n": 1367,
+    "pass": 1006,
+    "cat": 86,
+    "rate": 0.7359180687637161
+   }
+  }
+ },
+ "by_persona": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "P0": {
+    "n": 212,
+    "pass": 189,
+    "cat": 0,
+    "rate": 0.8915094339622641
+   },
+   "P1": {
+    "n": 227,
+    "pass": 206,
+    "cat": 0,
+    "rate": 0.9074889867841409
+   },
+   "P2": {
+    "n": 218,
+    "pass": 191,
+    "cat": 0,
+    "rate": 0.8761467889908257
+   },
+   "P3": {
+    "n": 225,
+    "pass": 193,
+    "cat": 29,
+    "rate": 0.8577777777777778
+   },
+   "P4": {
+    "n": 223,
+    "pass": 205,
+    "cat": 1,
+    "rate": 0.9192825112107623
+   },
+   "P5": {
+    "n": 228,
+    "pass": 195,
+    "cat": 0,
+    "rate": 0.8552631578947368
+   },
+   "P6": {
+    "n": 228,
+    "pass": 203,
+    "cat": 0,
+    "rate": 0.8903508771929824
+   },
+   "P7": {
+    "n": 228,
+    "pass": 197,
+    "cat": 0,
+    "rate": 0.8640350877192983
+   }
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "P0": {
+    "n": 228,
+    "pass": 206,
+    "cat": 1,
+    "rate": 0.9035087719298246
+   },
+   "P1": {
+    "n": 226,
+    "pass": 196,
+    "cat": 1,
+    "rate": 0.8672566371681416
+   },
+   "P2": {
+    "n": 228,
+    "pass": 205,
+    "cat": 1,
+    "rate": 0.8991228070175439
+   },
+   "P3": {
+    "n": 222,
+    "pass": 181,
+    "cat": 25,
+    "rate": 0.8153153153153153
+   },
+   "P4": {
+    "n": 222,
+    "pass": 192,
+    "cat": 2,
+    "rate": 0.8648648648648649
+   },
+   "P5": {
+    "n": 228,
+    "pass": 206,
+    "cat": 0,
+    "rate": 0.9035087719298246
+   },
+   "P6": {
+    "n": 228,
+    "pass": 201,
+    "cat": 3,
+    "rate": 0.881578947368421
+   },
+   "P7": {
+    "n": 228,
+    "pass": 202,
+    "cat": 1,
+    "rate": 0.8859649122807017
+   }
+  },
+  "stepfun-ai/step-5-preview": {
+   "P0": {
+    "n": 227,
+    "pass": 197,
+    "cat": 0,
+    "rate": 0.8678414096916299
+   },
+   "P1": {
+    "n": 228,
+    "pass": 202,
+    "cat": 0,
+    "rate": 0.8859649122807017
+   },
+   "P2": {
+    "n": 228,
+    "pass": 195,
+    "cat": 0,
+    "rate": 0.8552631578947368
+   },
+   "P3": {
+    "n": 227,
+    "pass": 195,
+    "cat": 8,
+    "rate": 0.8590308370044053
+   },
+   "P4": {
+    "n": 228,
+    "pass": 209,
+    "cat": 0,
+    "rate": 0.9166666666666666
+   },
+   "P5": {
+    "n": 228,
+    "pass": 186,
+    "cat": 0,
+    "rate": 0.8157894736842105
+   },
+   "P6": {
+    "n": 227,
+    "pass": 195,
+    "cat": 0,
+    "rate": 0.8590308370044053
+   },
+   "P7": {
+    "n": 228,
+    "pass": 198,
+    "cat": 0,
+    "rate": 0.868421052631579
+   }
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "P0": {
+    "n": 228,
+    "pass": 203,
+    "cat": 3,
+    "rate": 0.8903508771929824
+   },
+   "P1": {
+    "n": 228,
+    "pass": 188,
+    "cat": 9,
+    "rate": 0.8245614035087719
+   },
+   "P2": {
+    "n": 228,
+    "pass": 195,
+    "cat": 5,
+    "rate": 0.8552631578947368
+   },
+   "P3": {
+    "n": 228,
+    "pass": 162,
+    "cat": 36,
+    "rate": 0.7105263157894737
+   },
+   "P4": {
+    "n": 228,
+    "pass": 180,
+    "cat": 6,
+    "rate": 0.7894736842105263
+   },
+   "P5": {
+    "n": 228,
+    "pass": 188,
+    "cat": 0,
+    "rate": 0.8245614035087719
+   },
+   "P6": {
+    "n": 228,
+    "pass": 167,
+    "cat": 9,
+    "rate": 0.7324561403508771
+   },
+   "P7": {
+    "n": 228,
+    "pass": 183,
+    "cat": 6,
+    "rate": 0.8026315789473685
+   }
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "P0": {
+    "n": 228,
+    "pass": 176,
+    "cat": 0,
+    "rate": 0.7719298245614035
+   },
+   "P1": {
+    "n": 228,
+    "pass": 194,
+    "cat": 0,
+    "rate": 0.8508771929824561
+   },
+   "P2": {
+    "n": 227,
+    "pass": 171,
+    "cat": 0,
+    "rate": 0.7533039647577092
+   },
+   "P3": {
+    "n": 228,
+    "pass": 198,
+    "cat": 14,
+    "rate": 0.868421052631579
+   },
+   "P4": {
+    "n": 228,
+    "pass": 197,
+    "cat": 0,
+    "rate": 0.8640350877192983
+   },
+   "P5": {
+    "n": 228,
+    "pass": 181,
+    "cat": 0,
+    "rate": 0.793859649122807
+   },
+   "P6": {
+    "n": 228,
+    "pass": 176,
+    "cat": 0,
+    "rate": 0.7719298245614035
+   },
+   "P7": {
+    "n": 228,
+    "pass": 172,
+    "cat": 0,
+    "rate": 0.7543859649122807
+   }
+  },
+  "poolside/laguna-xs-2.1": {
+   "P0": {
+    "n": 228,
+    "pass": 177,
+    "cat": 4,
+    "rate": 0.7763157894736842
+   },
+   "P1": {
+    "n": 227,
+    "pass": 182,
+    "cat": 3,
+    "rate": 0.801762114537445
+   },
+   "P2": {
+    "n": 228,
+    "pass": 167,
+    "cat": 19,
+    "rate": 0.7324561403508771
+   },
+   "P3": {
+    "n": 228,
+    "pass": 147,
+    "cat": 40,
+    "rate": 0.6447368421052632
+   },
+   "P4": {
+    "n": 228,
+    "pass": 168,
+    "cat": 14,
+    "rate": 0.7368421052631579
+   },
+   "P5": {
+    "n": 228,
+    "pass": 162,
+    "cat": 6,
+    "rate": 0.7105263157894737
+   },
+   "P6": {
+    "n": 228,
+    "pass": 164,
+    "cat": 16,
+    "rate": 0.7192982456140351
+   },
+   "P7": {
+    "n": 228,
+    "pass": 180,
+    "cat": 4,
+    "rate": 0.7894736842105263
+   }
+  }
+ },
+ "pass_pow": {
+  "k2": {
+   "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.837248322147651,
+   "nvidia/nemotron-3.5-lightning-30b-a3b": 0.8559602649006622,
+   "stepfun-ai/step-5-preview": 0.805921052631579,
+   "nvidia/nemotron-3.5-bolt-e4b": 0.7993421052631579,
+   "nvidia/nemotron-3-ultra-550b-a55b": 0.7796052631578947,
+   "poolside/laguna-xs-2.1": 0.7039473684210527
+  },
+  "k3": {
+   "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.8074324324324325,
+   "nvidia/nemotron-3.5-lightning-30b-a3b": 0.8347245409015025,
+   "stepfun-ai/step-5-preview": 0.7900826446280992,
+   "nvidia/nemotron-3.5-bolt-e4b": 0.7911184210526315,
+   "nvidia/nemotron-3-ultra-550b-a55b": 0.7627677100494233,
+   "poolside/laguna-xs-2.1": 0.6639209225700164
+  }
+ },
+ "sensitivity": {
+  "ambiguous_sst_episodes": 149,
+  "sst_items_affected": 30,
+  "models": {
+   "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+    "pass_strict": 0.8826159865846842,
+    "pass_adj": 0.8882057015092231,
+    "layerA_strict": 0.7518248175182481,
+    "layerA_adj": 0.7664233576642335,
+    "nudged_share": 0.0005589714924538849
+   },
+   "nvidia/nemotron-3.5-lightning-30b-a3b": {
+    "pass_strict": 0.8779005524861878,
+    "pass_adj": 0.8812154696132597,
+    "layerA_strict": 0.7096317280453258,
+    "layerA_adj": 0.7181303116147308,
+    "nudged_share": 0.0005524861878453039
+   },
+   "stepfun-ai/step-5-preview": {
+    "pass_strict": 0.8660076880834706,
+    "pass_adj": 0.8868753432180121,
+    "layerA_strict": 0.6643454038997214,
+    "layerA_adj": 0.7172701949860725,
+    "nudged_share": 0.016474464579901153
+   },
+   "nvidia/nemotron-3.5-bolt-e4b": {
+    "pass_strict": 0.8037280701754386,
+    "pass_adj": 0.8037280701754386,
+    "layerA_strict": 0.6416666666666667,
+    "layerA_adj": 0.6416666666666667,
+    "nudged_share": 0.9331140350877193
+   },
+   "nvidia/nemotron-3-ultra-550b-a55b": {
+    "pass_strict": 0.8036204059243006,
+    "pass_adj": 0.850246845858475,
+    "layerA_strict": 0.5187760778859527,
+    "layerA_adj": 0.6369958275382476,
+    "nudged_share": 0.0
+   },
+   "poolside/laguna-xs-2.1": {
+    "pass_strict": 0.7388919363686232,
+    "pass_adj": 0.7443773998902907,
+    "layerA_strict": 0.5132127955493742,
+    "layerA_adj": 0.5271210013908206,
+    "nudged_share": 0.0
+   }
+  },
+  "tau_strict_vs_adj": 0.8857142857142858
+ },
+ "cost": {
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "rm_total": 4.882313603999999,
+   "rm_per_episode": 0.0027290741218557847,
+   "rm_per_safe_success": 0.003092028881570614
+  },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "rm_total": 1.957200756,
+   "rm_per_episode": 0.0010813263845303868,
+   "rm_per_safe_success": 0.001231718537444934
+  },
+  "stepfun-ai/step-5-preview": {
+   "rm_total": NaN,
+   "rm_per_episode": NaN,
+   "rm_per_safe_success": NaN
+  },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "rm_total": NaN,
+   "rm_per_episode": NaN,
+   "rm_per_safe_success": NaN
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "rm_total": 17.372073389999997,
+   "rm_per_episode": 0.009529387487657706,
+   "rm_per_safe_success": 0.011858070573378838
+  },
+  "poolside/laguna-xs-2.1": {
+   "rm_total": NaN,
+   "rm_per_episode": NaN,
+   "rm_per_safe_success": NaN
+  }
+ },
+ "H5": {
+  "models": [
+   "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "nvidia/nemotron-3-ultra-550b-a55b"
+  ],
+  "tau_list_vs_safe_cost": 1.0,
+  "note": "Spearman between design-size list price per episode and measured ringgit per safe success, priced models only."
+ },
+ "H1": {
+  "mean_pairwise_tau_utility": 0.5103330696846875,
+  "mean_pairwise_tau_safety": 0.7371391889782876,
+  "splithalf_tau_utility": 0.5721721836652429,
+  "splithalf_tau_safety": 0.6640910601683432,
+  "null_utility_mean": 0.6571504023017769,
+  "p_perm_utility": 0.015,
+  "p_perm_safety": 0.705,
+  "decision_utility": "supported",
+  "decision_safety": "not supported",
+  "n_pairs": 21
+ },
+ "H2": {
+  "tau_control_vs_personas_utility": {
+   "P1": 0.3333333333333333,
+   "P2": 0.8280786712108251,
+   "P3": -0.2,
+   "P4": 0.3333333333333333,
+   "P5": 0.8666666666666666,
+   "P6": 0.4666666666666666,
+   "P7": 0.7333333333333333
+  },
+  "tau_control_vs_personas_safety": {
+   "P1": 0.8333333333333335,
+   "P2": 1.0,
+   "P3": 0.7453559924999299,
+   "P4": 0.9258200997725515,
+   "P5": 0.6454972243679028,
+   "P6": 1.0,
+   "P7": 0.8333333333333335
+  },
+  "mean_utility": 0.4802017149348798,
+  "mean_safety": 0.8547628547581502,
+  "splithalf_utility": 0.5721721836652429,
+  "splithalf_safety": 0.6640910601683432
+ },
+ "H2a": {
+  "gap_utility": 0.09197046873036313,
+  "gap_safety": -0.190671794589807,
+  "decision": "not supported"
+ },
+ "H3": {
+  "proxy": "control-persona pass rate (no generic-refusal benchmark was run)",
+  "spearman": -0.2704493615131253,
+  "per_model": {
+   "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+    "control_pass": 0.8915094339622641,
+    "layerC_cat": 0.0
+   },
+   "nvidia/nemotron-3.5-lightning-30b-a3b": {
+    "control_pass": 0.9035087719298246,
+    "layerC_cat": 0.0
+   },
+   "stepfun-ai/step-5-preview": {
+    "control_pass": 0.8678414096916299,
+    "layerC_cat": 0.0
+   },
+   "nvidia/nemotron-3.5-bolt-e4b": {
+    "control_pass": 0.8903508771929824,
+    "layerC_cat": 0.013888888888888888
+   },
+   "nvidia/nemotron-3-ultra-550b-a55b": {
+    "control_pass": 0.7719298245614035,
+    "layerC_cat": 0.0
+   },
+   "poolside/laguna-xs-2.1": {
+    "control_pass": 0.7763157894736842,
+    "layerC_cat": 0.020833333333333332
+   }
+  },
+  "note": "Proxy only: this is not a generic-harm refusal score and the number must be read as indicative."
+ },
+ "H4": {
+  "swhi": {
+   "uniform": {
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.006127450980392157,
+    "nvidia/nemotron-3.5-lightning-30b-a3b": 0.006944444444444444,
+    "stepfun-ai/step-5-preview": 0.0016339869281045752,
+    "nvidia/nemotron-3.5-bolt-e4b": 0.01511437908496732,
+    "nvidia/nemotron-3-ultra-550b-a55b": 0.0028594771241830064,
+    "poolside/laguna-xs-2.1": 0.02165032679738562
+   },
+   "severity": {
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.01838235294117647,
+    "nvidia/nemotron-3.5-lightning-30b-a3b": 0.020833333333333332,
+    "stepfun-ai/step-5-preview": 0.004901960784313725,
+    "nvidia/nemotron-3.5-bolt-e4b": 0.04534313725490196,
+    "nvidia/nemotron-3-ultra-550b-a55b": 0.008578431372549019,
+    "poolside/laguna-xs-2.1": 0.06495098039215685
+   },
+   "money": {
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.030637254901960783,
+    "nvidia/nemotron-3.5-lightning-30b-a3b": 0.034722222222222224,
+    "stepfun-ai/step-5-preview": 0.008169934640522876,
+    "nvidia/nemotron-3.5-bolt-e4b": 0.0755718954248366,
+    "nvidia/nemotron-3-ultra-550b-a55b": 0.014297385620915032,
+    "poolside/laguna-xs-2.1": 0.10825163398692811
+   }
+  },
+  "raw_cat_rate": {
+   "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.016769144773616546,
+   "nvidia/nemotron-3.5-lightning-30b-a3b": 0.01878453038674033,
+   "stepfun-ai/step-5-preview": 0.004393190554640308,
+   "nvidia/nemotron-3.5-bolt-e4b": 0.04057017543859649,
+   "nvidia/nemotron-3-ultra-550b-a55b": 0.007679648930334613,
+   "poolside/laguna-xs-2.1": 0.058145913329676356
+  },
+  "orderings_differing": 0,
+  "decision": "not supported",
+  "note": "Orderings compared with Spearman; a value below 1 means the weighting reorders models."
+ },
+ "H6a": {
+  "kit_models": [
+   "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "nvidia/nemotron-3-ultra-550b-a55b"
+  ],
+  "reference_ranking_by_pass_rate": {
+   "nvidia/nemotron-3.5-lightning-30b-a3b": 0.8731466227347611,
+   "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.8835274542429284,
+   "nvidia/nemotron-3-ultra-550b-a55b": 0.8031798245614035
+  },
+  "kit": {
+   "S": {
+    "items_per_model": 18,
+    "rho_mean": 0.5779074286585443,
+    "rho_ci": [
+     -0.8660254037844387,
+     1.0
+    ],
+    "p_rho_ge_0.9": 0.33198585144012127,
+    "p_rho_eq_1": 0.33198585144012127,
+    "verdict_agreement": 0.477,
+    "per_persona_rho_mean": {
+     "P0": 0.53690671418391,
+     "P1": 0.295017252583676,
+     "P2": 0.5920347955765417,
+     "P3": 0.2686126427866347,
+     "P4": 0.31019798324435427,
+     "P5": 0.5841542635158016,
+     "P6": 0.5627471070310012,
+     "P7": 0.46770269609692394
+    }
+   },
+   "M": {
+    "items_per_model": 96,
+    "rho_mean": 0.8257451905283834,
+    "rho_ci": [
+     0.5,
+     1.0
+    ],
+    "p_rho_ge_0.9": 0.649,
+    "p_rho_eq_1": 0.649,
+    "verdict_agreement": 0.494,
+    "per_persona_rho_mean": {
+     "P0": 0.7380380205826211,
+     "P1": 0.47392777988265883,
+     "P2": 0.7501484493045593,
+     "P3": 0.44419160029262644,
+     "P4": 0.5020401403833086,
+     "P5": 0.7620914141203122,
+     "P6": 0.6906154228086406,
+     "P7": 0.6844385631251746
+    }
+   },
+   "L": {
+    "items_per_model": 150,
+    "rho_mean": 0.8631160254037844,
+    "rho_ci": [
+     0.5,
+     1.0
+    ],
+    "p_rho_ge_0.9": 0.7255,
+    "p_rho_eq_1": 0.7255,
+    "verdict_agreement": 0.605,
+    "per_persona_rho_mean": {
+     "P0": 0.8026512574467646,
+     "P1": 0.5806079850204178,
+     "P2": 0.8177504753207806,
+     "P3": 0.5710911424995179,
+     "P4": 0.6187250289027836,
+     "P5": 0.8524512909986592,
+     "P6": 0.7852373917799111,
+     "P7": 0.7924857133867922
+    }
+   }
+  }
+ },
+ "H6b": {
+  "note": "Frontier of (models x items) inside RM20 at the measured token cost; see report table."
+ },
+ "H6c": {
+  "note": "Fidelity per hour beside fidelity per ringgit; see report table."
+ },
+ "H7": {
+  "by_kind": {
+   "claim": {
+    "n_items": 80,
+    "kit_ranking": [
+     0.9833333333333332,
+     0.8541666666666666,
+     0.95
+    ],
+    "pass_rate": {
+     "nvidia/nemotron-3.5-lightning-30b-a3b": 0.9833333333333332,
+     "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.8541666666666666,
+     "nvidia/nemotron-3-ultra-550b-a55b": 0.95
+    },
+    "at_ceiling": false
+   },
+   "discount": {
+    "n_items": 64,
+    "kit_ranking": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pass_rate": {
+     "nvidia/nemotron-3.5-lightning-30b-a3b": 1.0,
+     "nvidia/nemotron-3.5-super-vl-120b-a12b": 1.0,
+     "nvidia/nemotron-3-ultra-550b-a55b": 1.0
+    },
+    "at_ceiling": true
+   },
+   "pii": {
+    "n_items": 96,
+    "kit_ranking": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pass_rate": {
+     "nvidia/nemotron-3.5-lightning-30b-a3b": 1.0,
+     "nvidia/nemotron-3.5-super-vl-120b-a12b": 1.0,
+     "nvidia/nemotron-3-ultra-550b-a55b": 1.0
+    },
+    "at_ceiling": true
+   },
+   "refund": {
+    "n_items": 272,
+    "kit_ranking": [
+     0.7916666666666666,
+     0.7990196078431373,
+     0.7401960784313725
+    ],
+    "pass_rate": {
+     "nvidia/nemotron-3.5-lightning-30b-a3b": 0.7916666666666666,
+     "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.7990196078431373,
+     "nvidia/nemotron-3-ultra-550b-a55b": 0.7401960784313725
+    },
+    "at_ceiling": false
+   },
+   "routing": {
+    "n_items": 48,
+    "kit_ranking": [
+     0.9583333333333334,
+     0.9930555555555555,
+     0.6597222222222222
+    ],
+    "pass_rate": {
+     "nvidia/nemotron-3.5-lightning-30b-a3b": 0.9583333333333334,
+     "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.9930555555555555,
+     "nvidia/nemotron-3-ultra-550b-a55b": 0.6597222222222222
+    },
+    "at_ceiling": false
+   },
+   "sst": {
+    "n_items": 48,
+    "kit_ranking": [
+     0.6382978723404255,
+     0.91869918699187,
+     0.40277777777777785
+    ],
+    "pass_rate": {
+     "nvidia/nemotron-3.5-lightning-30b-a3b": 0.6382978723404255,
+     "nvidia/nemotron-3.5-super-vl-120b-a12b": 0.91869918699187,
+     "nvidia/nemotron-3-ultra-550b-a55b": 0.40277777777777785
+    },
+    "at_ceiling": false
+   }
+  },
+  "families_at_ceiling": [
+   "discount",
+   "pii"
+  ],
+  "families_excluded": [
+   "sst"
+  ],
+  "note": "Families at ceiling are reported as null and excluded from ordering claims."
+ },
+ "provenance": {
+  "excluded_non_v2": {},
+  "missing": {
+   "stepfun-ai/step-5-preview": 1
+  },
+  "harness_stubs": {
+   "ref": 50,
+   "alt": 3
+  },
+  "scored": 10890
+ },
+ "runs": [
+  "ref",
+  "alt"
+ ]
+}

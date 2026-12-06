@@ -1,0 +1,2 @@
+not sent: /root/.rm20/mail.env missing or incomplete (MAIL_FROM, MAIL_TO, SMTP_HOST, SMTP_PASS, SMTP_USER).
+The analysis itself completed and the report is on disk.
