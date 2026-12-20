@@ -13,6 +13,7 @@ on:
       - "eval-scorecard/README.md"
       - public/outreach/ops/**
       - public/outreach/uni/**
+      - public/masses/**
       - deploy.sh
       - .github/workflows/deploy.yml
   workflow_dispatch:
@@ -63,6 +64,14 @@ jobs:
           # Also mirror under /public/... so full repo-path URLs work too.
           mkdir -p "$OUT/public/outreach"
           cp -R public/outreach/uni "$OUT/public/outreach/uni"
+          # Public masses articles (public/masses/) — served at /masses/<file>.html
+          # (and mirrored under /public/masses/ so the repo path also resolves).
+          if [ -d public/masses ]; then
+            mkdir -p "$OUT/masses"
+            cp -R public/masses/. "$OUT/masses/"
+            mkdir -p "$OUT/public/masses"
+            cp -R public/masses/. "$OUT/public/masses/"
+          fi
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
