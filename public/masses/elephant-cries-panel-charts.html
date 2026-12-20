@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The elephant in the server room — in normal money, water and electricity · ApheliaX</title>
+<style>
+:root{--paper:#F5F2EB;--paper2:#EEEAE2;--card:#FBF9F5;--ink:#22231E;--grey:#5E5E57;--grey2:#8C8A81;
+--line:#D6D2C7;--blue:#1F3EA8;--deep:#162C77;--tint:#E6EAF6;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:var(--paper);
+ background-image:linear-gradient(rgba(214,210,199,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(214,210,199,.55) 1px,transparent 1px);
+ background-size:64px 64px;background-position:-1px -1px;
+ font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif;font-size:16.5px;line-height:1.62}
+.wrap{max-width:1000px;margin:0 auto;padding:0 26px 96px}
+.wordmark{font-family:var(--mono);font-size:13px;letter-spacing:.14em;font-weight:600;margin:56px 0 26px}
+.wordmark b{color:var(--blue)}
+.kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600;margin:0 0 14px}
+h1{font-size:clamp(30px,4.2vw,44px);font-weight:600;letter-spacing:-.025em;line-height:1.07;margin:0 0 14px;max-width:830px}
+.lede{font-size:19px;color:var(--grey);max-width:790px;margin:0 0 6px}
+.meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);margin:18px 0 0}
+h2{font-size:clamp(20px,2.3vw,27px);font-weight:600;letter-spacing:-.02em;margin:56px 0 6px;padding-top:22px;border-top:1px solid var(--ink);max-width:840px}
+h2 .num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--blue);display:block;margin-bottom:8px;font-weight:600}
+p{margin:0 0 14px;max-width:800px}
+.sub{font-size:12.8px;color:var(--grey);line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);padding:22px 24px;margin:18px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.stat .v{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.stat .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);margin-top:8px}
+.stat .n{font-size:12.4px;color:var(--grey);margin-top:6px}
+.chart-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey2);margin:0 0 14px}
+.brow{display:grid;grid-template-columns:minmax(130px,210px) 1fr 110px;gap:12px;align-items:center;margin:0 0 9px}
+.blab{font-size:13.6px;line-height:1.35}
+.blab .s{font-size:11.6px;color:var(--grey2)}
+.btrack{height:22px;background:var(--tint);position:relative}
+.bfill{height:100%;background:var(--blue)}
+.bfill.soft{background:#8FA3D6}
+.bfill.out{background:repeating-linear-gradient(135deg,#8FA3D6 0 6px,#E6EAF6 6px 12px)}
+.bfill.ok{background:#266533}
+.bval{font-family:var(--mono);font-size:12.4px;text-align:right;color:var(--ink)}
+.axis{display:grid;grid-template-columns:minmax(130px,210px) 1fr 110px;gap:12px;margin-top:6px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--grey2);border-top:1px solid var(--line);padding-top:5px}
+.stack{display:flex;height:44px;width:100%;border:1px solid var(--line);overflow:hidden}
+.stack div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12.6px;color:var(--grey)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.hh{font-size:13.6px;color:var(--ink);background:var(--tint);border-left:2px solid var(--blue);padding:9px 13px;margin:10px 0 8px;max-width:820px;line-height:1.5}
+.hh b{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:3px}
+.say{border-left:2px solid var(--blue);padding:10px 14px;background:#EFF2FA;font-size:14.4px;margin:14px 0 4px;max-width:820px}
+.say b{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:4px}
+.srcline{font-size:11.6px;color:var(--grey2);margin:6px 0 0}
+.srcline a{color:var(--blue);text-decoration:none;border-bottom:1px solid var(--tint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col{background:var(--card);border:1px solid var(--line);padding:18px 20px}
+.col h3{margin:0 0 12px;font-size:15px;font-weight:600}
+.col h3.g{color:#266533}
+.col h3.b{color:var(--blue)}
+.col ol{margin:0;padding-left:18px}
+.col li{font-size:13.6px;line-height:1.5;margin-bottom:9px;color:var(--ink)}
+.col li span{color:var(--grey);display:block;font-size:12.4px;margin-top:2px}
+.tl{border-left:1px solid var(--line);margin:20px 0 0 0;padding-left:22px}
+.tl .row{position:relative;padding:0 0 16px}
+.tl .row:before{content:"";position:absolute;left:-27px;top:6px;width:9px;height:9px;background:var(--blue);border-radius:50%}
+.tl .row.ok:before{background:#266533}
+.tl .d{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--blue)}
+.tl .t{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:12.6px;margin-top:8px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);text-align:left;padding:10px 10px 8px;border-bottom:1px solid var(--ink);font-weight:600}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.q{color:var(--grey)}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid var(--tint)}
+.foot{margin-top:48px;font-size:12px;color:var(--grey2);border-top:1px solid var(--line);padding-top:14px}
+.tagline{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin:22px 0 0}
+.tagline b{color:var(--blue)}
+.caveat{font-size:12.8px;color:var(--grey);background:var(--paper2);border:1px dashed var(--grey2);padding:11px 14px;margin:8px 0 0;line-height:1.5}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}
+.q{background:var(--card);border:1px solid var(--line);padding:14px 16px;min-height:118px}
+.q .qi{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--grey2);text-transform:uppercase;margin-bottom:8px}
+.q .qt{font-size:12.6px;color:var(--grey);margin-bottom:8px;line-height:1.4}
+.q .m{font-size:13.2px;color:var(--ink);margin-bottom:6px;line-height:1.4}
+.q .you{display:inline-block;font-family:var(--mono);font-size:9.6px;letter-spacing:.06em;color:#fff;background:var(--blue);padding:2px 6px;margin-right:6px}
+@media (max-width:720px){.stats{grid-template-columns:1fr 1fr}.two,.three,.quad{grid-template-columns:1fr}
+.brow,.axis{grid-template-columns:1fr 82px}.axis{display:none}}
+@media print{body{background:#fff;background-image:none}}
+</style></head>
+<body><div class="wrap">
+<header>
+ <p class="wordmark">APHELIA<b>X</b></p>
+ <div class="kicker">Panel brief · When the Elephant Cries · 18 December 2026 · revised</div>
+ <h1>The elephant in the server room — in the things you actually use</h1>
+ <p class="lede">Eleven sections, plain words: what the numbers mean in homes, taps, towns and trees; what we are already
+ getting right; the blind spot the rules cannot see; six tech levers Malaysia can pull; and six things you can do
+ with the phone in your hand.</p>
+ <p class="meta">Draft for Shafira Noh · light theme · every number has its sentence in section 10 · figures marked
+ "our arithmetic" are derived, not published</p>
+</header>
+
+<h2><span class="num">01 // WHAT WAS PROMISED, WHAT IS SWITCHED ON</span>Sixty projects said yes. Four are running.</h2>
+<p>As of 1 November 2026, the government had approved <strong>60 data centre projects in Peninsular Malaysia</strong>
+since the Data Centre Task Force began in 2025 — RM368.4 billion of investment. <strong>Four are running. Thirteen are
+being built. Forty-three exist only on paper.</strong></p>
+<div class="stats">
+  <div class="stat"><div class="v">RM368.4b</div><div class="l">Approved investment</div><div class="n">60 projects</div></div>
+  <div class="stat"><div class="v">4</div><div class="l">Running</div><div class="n">as at 1 Nov 2026</div></div>
+  <div class="stat"><div class="v">13</div><div class="l">Being built</div><div class="n">not using power yet</div></div>
+  <div class="stat"><div class="v">43</div><div class="l">On paper only</div><div class="n">planning stage</div></div>
+</div>
+<div class="chart-h" style="margin-top:18px">From permission to power, in gigawatts</div>
+<div class="card"><div class="brow"><div class="blab">Said yes<div class="s">government approvals, Aug 2026</div></div><div class="btrack"><div class="bfill " style="width:100.0%"></div></div><div class="bval">12.3 GW</div></div><div class="brow"><div class="blab">Agreed with TNB<div class="s">51 projects, Jun 2026</div></div><div class="btrack"><div class="bfill soft" style="width:67.9%"></div></div><div class="bval">8.35 GW</div></div><div class="brow"><div class="blab">Connected to the grid<div class="s">Jun 2026</div></div><div class="btrack"><div class="bfill soft" style="width:45.1%"></div></div><div class="bval">5.55 GW</div></div><div class="brow"><div class="blab">Actually being used<div class="s">Jun 2026 — 15% of what was agreed</div></div><div class="btrack"><div class="bfill " style="width:10.2%"></div></div><div class="bval">1.26 GW</div></div><div class="axis"><div></div><div class="ticks"><span>0</span><span>gigawatts</span></div><div></div></div></div>
+<p class="sub">Peninsular Malaysia's whole-grid peak demand was 21.2 GW in 2025; the record daily peak was 22,013 MW on
+5 August 2025. Another 2.21 GW is under construction and 0.49 GW has a signed supply agreement. The Energy Commission
+now requires operators to use 85% of what they have been secured, on a clock.</p>
+<div class="hh"><b>For scale</b>The 12.3 GW approved is 58% of the busiest hour Peninsular Malaysia has ever run — every home, factory, mall and street light at once (21.2 GW in 2025). What is actually being used today is 1.26 GW: about 6% of that peak.</div>
+<div class="say"><b>Say it like this</b>Sixty projects were approved and four are running. Of the 12.3 gigawatts the government has said yes to, 8.35 have a deal with TNB, 5.55 are connected, and 1.26 are actually using electricity. The rest is a promise, not a load on the grid.</div>
+<p class="srcline">Source: <a href="https://www.edgeprop.my/content/1918805/power-reckoning-has-malaysia%E2%80%99s-grid-promised-more-it-could-supply" target="_blank">EdgeProp, Oct 2026 — Power reckoning: Has Malaysia&#x27;s grid promised more than it could supply?</a> · <a href="https://www.nst.com.my/amp/news/regional/2026/12/1594459/rm368bil-data-centre-investments-only-4-projects-operational" target="_blank">NST, 7 Dec 2026 — RM368bil data centre investments, but only 4 projects operational</a></p>
+
+<h2><span class="num">02 // ELECTRICITY, IN HOMES</span>By 2030, data centres alone could use as much power as every home in Malaysia</h2>
+<p>Data centres used <strong>7.3 TWh in the first nine months of 2026</strong> — 6.7% of TNB's total electricity
+sales, and about half of the increase in demand that year. Put in household terms: <strong>one terawatt-hour is about
+220,000 Malaysian homes' yearly electricity</strong>, so 7.3 TWh is roughly 1.6 million households — about
+<strong>one in five households in the country</strong>. The government's own projection is 39.3 TWh by 2030 — as much
+as <strong>every household in Malaysia</strong> uses today — and 73.3 TWh by 2035, about twice that.</p>
+<div class="card"><div class="brow"><div class="blab">Jan–Sep 2026 (actual)<div class="s">= 1.6 million homes — 1 in 5</div></div><div class="btrack"><div class="bfill " style="width:10.0%"></div></div><div class="bval">7.3 TWh</div></div><div class="brow"><div class="blab">2030 (projected)<div class="s">= 8.6 million homes — every home in Malaysia</div></div><div class="btrack"><div class="bfill out" style="width:53.6%"></div></div><div class="bval">39.3 TWh</div></div><div class="brow"><div class="blab">2035 (projected)<div class="s">= 16.0 million homes — twice every home</div></div><div class="btrack"><div class="bfill out" style="width:100.0%"></div></div><div class="bval">73.3 TWh</div></div><div class="axis"><div></div><div class="ticks"><span>0</span><span>terawatt-hours a year</span></div><div></div></div></div>
+<p class="sub">Worldwide, the IEA puts data-centre electricity at about 415 TWh in 2024 (about 1.5% of world
+electricity, growing 12% a year over the previous five years) and projects about 945 TWh by 2030 — just under 3%.</p>
+<div class="chart-h" style="margin-top:18px">Where Malaysia's electricity came from in 2025 — share of generation</div>
+<div class="stack"><div style="width:44.6%;background:#22231E">Coal 44.6%</div><div style="width:33.8%;background:#6E6E66">Gas 33.8%</div><div style="width:17.5%;background:#1F3EA8">Hydro 17.5%</div><div style="width:2.2%;background:#8A7B5C">Solar 2.2%</div><div style="width:1.0%;background:#96948B">Oil 1.0%</div><div style="width:0.9%;background:#B8B3A6">Bio 0.9%</div></div>
+<div class="legend">
+  <span><i style="background:#22231E"></i>Coal 44.6%</span><span><i style="background:#6E6E66"></i>Gas 33.8%</span>
+  <span><i style="background:#1F3EA8"></i>Hydro 17.5%</span><span><i style="background:#8A7B5C"></i>Solar 2.2%</span>
+  <span><i style="background:#96948B"></i>Oil 1.0%</span><span><i style="background:#B8B3A6"></i>Bioenergy 0.9%</span>
+</div>
+<p class="sub">Almost half coal, a third gas, less than a fifth water, and a sliver of sun. So every extra data centre
+is mostly a coal-and-gas story: about four-fifths of the electricity it will use is fossil.</p>
+<div class="hh"><b>For scale</b>Every home in Malaysia uses about 4,573 kWh a year. A single data-centre campus is now a national-scale electricity customer in the same way an entire state&#x27;s households are — but with one meter.</div>
+<div class="say"><b>Say it like this</b>Data centres already use one fifth of what every household in Malaysia uses — after nine months of 2026. By 2030 the government expects them to use as much as all our homes put together. And on today&#x27;s grid, about four-fifths of that is coal and gas.</div>
+<p class="srcline">Source: <a href="https://technode.global/2026/12/09/malaysia-data-center-contracts-to-slow-as-power-us-curbs-tighten/" target="_blank">TechNode Global, 9 Dec 2026 — Malaysia data center contracts to slow as power, US curbs tighten</a> · <a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai" target="_blank">IEA, Energy and AI, 2025 — Energy demand from AI — World Energy Outlook Special Report</a> · <a href="https://energy.co.my/malaysia/electricity/" target="_blank">energy.co.my (Ember/Energy Institute data, 2025) — Electricity in Malaysia: demand, generation and the three grids</a> · <a href="https://olmack.com/countries/malaysia/" target="_blank">Olmack (2023 data) — Energy in Malaysia: the market explained</a></p>
+
+<h2><span class="num">03 // WATER, IN TOWNS</span>One per cent of Johor's taps today — about a quarter of it if the whole pipeline is cooled like today's</h2>
+<p>The 19 data centres running in Johor draw about <strong>21.277 million litres a day</strong> — 1.05% of the
+state's treated water, and 3.35% of what industry there uses. That is roughly the daily water of a <strong>town of
+51,000 people</strong>. One 100 MW data centre cooled with water uses about 4.16 million litres
+a day — the daily use of a town of 10,000.</p>
+<div class="card"><div class="brow"><div class="blab">Johor&#x27;s data centres today<div class="s">= water for ~51,000 people</div></div><div class="btrack"><div class="bfill " style="width:4.2%"></div></div><div class="bval">21.3 MLD</div></div><div class="brow"><div class="blab">If all 12.3 GW approved is built and cooled like today&#x27;s fleet<div class="s">= water for ~1.2 million people</div></div><div class="btrack"><div class="bfill out" style="width:100.0%"></div></div><div class="bval">≈ 512 MLD</div></div><div class="brow"><div class="blab">Johor&#x27;s cleaned used-water supply for cooling<div class="s">IWK–Johor special water line</div></div><div class="btrack"><div class="bfill soft" style="width:2.3%"></div></div><div class="bval">12 MLD</div></div><div class="axis"><div></div><div class="ticks"><span>0</span><span>million litres a day</span></div><div></div></div></div>
+<div class="caveat"><strong>Our arithmetic, not a published figure.</strong> 12.3 GW is 123 × 100 MW; at 4.16 million
+litres a day per 100 MW that is about 512 million litres a day. Johor's treated-water output, worked back from
+the 1.05% share, is about 2,026 million litres a day — so 512 would be a quarter of it. It is an upper bound:
+it assumes all approved capacity is built, all in Johor, and all cooled with water. Closed-loop or air cooling, sites
+elsewhere, and the 12 MLD of cleaned used water each reduce it.</div>
+<div class="hh"><b>For scale</b>Every Malaysian household of about four people uses some 900 litres a day. 21.277 million litres is about 24,000 homes; 512 million litres is about 1.2 million people — larger than the population of Melaka.</div>
+<div class="say"><b>Say it like this</b>The industry&#x27;s defence is that tonight it is one per cent of Johor&#x27;s water. But the question is not tonight. Twelve point three gigawatts cooled the way today&#x27;s fleet is cooled is about half a billion litres a day — a quarter of Johor&#x27;s treated water, and the drinking water of over a million people.</div>
+<p class="srcline">Source: <a href="https://www.thestar.com.my/news/nation/2026/11/20/data-centres-in-johor-use-105-of-treated-water-supply-says-exco" target="_blank">The Star, 20 Nov 2026 — Data centres in Johor use 1.05% of treated water supply, says exco</a> · <a href="https://www.opendc.my/where-the-water-goes-what-a-data-centre-actually-uses-in-litres/" target="_blank">OpenDC.my, 6 Oct 2026 — Where The Water Goes: What A Data Centre Actually Uses, In Litres</a></p>
+
+<h2><span class="num">04 // WHAT AI IS UP AGAINST</span>The baseline the cameras and classifiers are aimed at</h2>
+<div class="stats">
+  <div class="stat"><div class="v">&lt;150</div><div class="l">Malayan tigers left</div><div class="n">WWF-Malaysia, 2026</div></div>
+  <div class="stat"><div class="v">2,361</div><div class="l">Wild animals killed on roads</div><div class="n">2020 – May 2025</div></div>
+  <div class="stat"><div class="v">8</div><div class="l">Elephants killed on roads</div><div class="n">2020 – May 2025</div></div>
+  <div class="stat"><div class="v">4,919</div><div class="l">Elephant-conflict reports</div><div class="n">2020–2024 · RM39.4m losses</div></div>
+</div>
+<div class="card"><div class="brow"><div class="blab">Pahang<div class="s">765 deaths</div></div><div class="btrack"><div class="bfill " style="width:100.0%"></div></div><div class="bval">765</div></div><div class="brow"><div class="blab">Perak<div class="s">478 deaths</div></div><div class="btrack"><div class="bfill soft" style="width:62.5%"></div></div><div class="bval">478</div></div><div class="brow"><div class="blab">Kelantan<div class="s">224 deaths</div></div><div class="btrack"><div class="bfill soft" style="width:29.3%"></div></div><div class="bval">224</div></div><div class="brow"><div class="blab">Terengganu<div class="s">201 deaths</div></div><div class="btrack"><div class="bfill soft" style="width:26.3%"></div></div><div class="bval">201</div></div><div class="brow"><div class="blab">Negeri Sembilan<div class="s">187 deaths</div></div><div class="btrack"><div class="bfill soft" style="width:24.4%"></div></div><div class="bval">187</div></div><div class="axis"><div></div><div class="ticks"><span>0</span><span>wildlife road deaths, 2020–2025</span></div><div></div></div></div>
+<p class="sub">In plain terms: <strong>more than one animal killed on a road every day for five years</strong>; an
+elephant killed every eight months or so; an elephant-conflict complaint roughly twice a day. Forest: Malaysia lost
+<strong>100,000 hectares of natural forest in 2025</strong> — about 140,000 football fields, and per person, about
+2 tonnes of CO₂. The May 2025 death on the Gerik–Jeli East–West Highway was a male calf hit by a lorry.</p>
+<div class="hh"><b>For scale</b>The 100,000 hectares lost in one year is about 140,000 football fields of forest. It is the habitat that no camera, no classifier and no dashboard can put back.</div>
+<div class="say"><b>Say it like this</b>AI cannot be the headline when the baseline looks like this: under 150 tigers, more than one animal killed on a road every day for five years, eight elephants in five years, and 100,000 hectares of natural forest gone last year. The classifier counts animals; it does not stop the road.</div>
+<p class="srcline">Source: <a href="https://www.wwf.org.my/?35125/A-Decade-for-Tigers-Maybank-and-WWF-Malaysia-Launch-Run-for-Tigers-The-Long-Run" target="_blank">WWF-Malaysia, 2026 — A Decade for Tigers: Maybank and WWF-Malaysia Launch ‘Run for Tigers: The Long Run’</a> · <a href="https://focusmalaysia.my/over-2300-wild-animals-killed-on-malaysian-roads-since-2020-nik-nazmi/" target="_blank">Focus Malaysia, 12 May 2025 — Over 2,300 wild animals killed on Malaysian roads since 2020: Nik Nazmi</a> · <a href="https://www.nst.com.my/news/nation/2025/07/1244583/25-elephants-to-be-relocated-under-nationwide-perhilitan-operation" target="_blank">NST, 25 Jul 2025 — 25 elephants to be relocated under nationwide Perhilitan operation</a> · <a href="https://globalnaturewatch.org/dashboards/country/MYS/" target="_blank">Global Forest Watch / Global Nature Watch, 2025 data — Malaysia Deforestation Rates &amp; Statistics</a></p>
+
+<h2><span class="num">05 // THE RIGHT-TRACK QUESTION</span>What we are already getting right</h2>
+<p>The panel asks whether the AI Governance Bill, the data centre law, the MIDA guideline and the task force put
+us on the right track. In plain terms, this is what is already in place — and each of it is a real answer, not a promise.</p>
+<div class="col" style="margin:16px 0 18px">
+ <h3 class="g">Already working, or at least on the books</h3>
+ <ol>
+  <li><strong>A gate that weighs water, power and land, not just money.</strong>
+   <span>The Data Centre Task Force (February 2025) is a multi-agency gate; the MIDA sustainability guideline sits under it. Projects have been cancelled for energy and water reasons.</span></li>
+  <li><strong>Johor closed the cheap tier.</strong>
+   <span>Since November 2025 no new Tier 1 or Tier 2 data centres. Tier 3 and 4 must sit in designated industrial zones and must use cleaned used water for cooling.</span></li>
+  <li><strong>No more approvals for data centres that are not AI.</strong>
+   <span>The Prime Minister told the Dewan Rakyat on 24 February 2026 that new applications unrelated to AI have been stopped.</span></li>
+  <li><strong>Sector rules finally exist.</strong>
+   <span>PLANMalaysia's planning guidelines (October 2024), the MCMC green data centre technical code (2024), and the National Data Centre Framework (introduced 22 July 2025, effective October 2025).</span></li>
+  <li><strong>A use-it-or-lose-it rule for the grid.</strong>
+   <span>The Energy Commission requires operators to use 85% of the capacity they have been secured, on a clock — a direct answer to capacity hoarding.</span></li>
+  <li><strong>Something to catch the water.</strong>
+   <span>IWK–Johor's special water line supplies up to 12 million litres a day of cleaned used water for cooling, with plans toward 20.</span></li>
+  <li><strong>Open consultation on the AI Bill.</strong>
+   <span>The National AI Office published a public consultation paper on the proposed AI Governance Bill on 10 July 2026 — anyone can respond.</span></li>
+ </ol>
+</div>
+<div class="say"><b>Say it like this</b>We are not starting from zero. A gate that weighs water and power, a ban on the cheapest tiers in Johor, no new non-AI approvals, a use-it-or-lose-it grid rule, a national data centre framework, and a public consultation on the AI Bill. The question is not whether we have rules. It is whether the rules can see what is being lost.</div>
+<p class="srcline">Source: <a href="https://www.ascentium.com/malaysia/guides/malaysia-data-centre-investment/" target="_blank">Ascentium, 2026 — Malaysia Data Centre Investment 2026: Guide for Foreign Investors</a> · Sinar Project / Global South Alliance, 2026 — local file — Policy Audit Report: Data Centre Environmental and Investment Governance in Malaysia · <a href="https://www.edgeprop.my/content/1918805/power-reckoning-has-malaysia%E2%80%99s-grid-promised-more-it-could-supply" target="_blank">EdgeProp, Oct 2026 — Power reckoning: Has Malaysia&#x27;s grid promised more than it could supply?</a> · <a href="https://www.rahmatlim.com/publication/articles/33265/national-ai-office-issues-public-consultation-paper-on-proposed-a" target="_blank">Rahmat Lim &amp; Partners, 29 Jul 2026 — National AI Office issues public consultation paper on proposed AI Governance Bill</a></p>
+
+<h2><span class="num">06 // THE BLIND SPOT</span>Our rules cannot see the thing that is disappearing</h2>
+<p>No Malaysian jurisdiction — federal, Sarawak or Sabah — has an environmental review category for data centres.
+They are treated like any other industrial building, under a size threshold. A single data centre parcel is usually
+<strong>1 to 2 acres</strong>: far below the threshold that would trigger a review. So a corridor of ten small ones,
+each built one after another, produces the footprint of one huge project — and never once needs a review.</p>
+<div class="chart-h">Trees lost around each data-centre cluster — share of the year-2000 tree cover that is gone</div>
+<div class="card"><div class="brow"><div class="blab">Google Elmina Business Park<div class="s">1 building · 110 ha lost</div></div><div class="btrack"><div class="bfill " style="width:100.0%"></div></div><div class="bval">100%</div></div><div class="brow"><div class="blab">YTL Kulai<div class="s">3 buildings · 100 ha lost</div></div><div class="btrack"><div class="bfill " style="width:97.0%"></div></div><div class="bval">97%</div></div><div class="brow"><div class="blab">Nilai/Labu<div class="s">2 buildings · 97 ha lost</div></div><div class="btrack"><div class="bfill " style="width:96.0%"></div></div><div class="bval">96%</div></div><div class="brow"><div class="blab">Kedah SBEZ<div class="s">2 buildings · 49 ha lost</div></div><div class="btrack"><div class="bfill " style="width:87.0%"></div></div><div class="bval">87%</div></div><div class="brow"><div class="blab">Cyberjaya<div class="s">18 buildings · 100 ha lost</div></div><div class="btrack"><div class="bfill " style="width:77.0%"></div></div><div class="bval">77%</div></div><div class="brow"><div class="blab">Nusajaya/Iskandar Puteri<div class="s">11 buildings · 660 ha lost</div></div><div class="btrack"><div class="bfill " style="width:71.0%"></div></div><div class="bval">71%</div></div><div class="brow"><div class="blab">Sedenak<div class="s">5 buildings · 210 ha lost</div></div><div class="btrack"><div class="bfill " style="width:67.0%"></div></div><div class="bval">67%</div></div><div class="brow"><div class="blab">Mah Sing DC Hub Southville<div class="s">1 building · 55 ha lost</div></div><div class="btrack"><div class="bfill " style="width:67.0%"></div></div><div class="bval">67%</div></div><div class="brow"><div class="blab">DayOne Kempas Tech Park<div class="s">1 building · 6 ha lost</div></div><div class="btrack"><div class="bfill " style="width:61.0%"></div></div><div class="bval">61%</div></div><div class="brow"><div class="blab">Shah Alam i-City<div class="s">3 buildings · 2 ha lost</div></div><div class="btrack"><div class="bfill " style="width:48.0%"></div></div><div class="bval">48%</div></div><div class="brow"><div class="blab">EdgeConneX KL CBD<div class="s">1 building · 9 ha lost</div></div><div class="btrack"><div class="bfill " style="width:29.0%"></div></div><div class="bval">29%</div></div><div class="brow"><div class="blab">irix Santubong<div class="s">1 building · 14 ha lost</div></div><div class="btrack"><div class="bfill " style="width:17.0%"></div></div><div class="bval">17%</div></div><div class="brow"><div class="blab">Penang (PE1/PE2/Exabytes)<div class="s">3 buildings · 5 ha lost</div></div><div class="btrack"><div class="bfill " style="width:15.0%"></div></div><div class="bval">15%</div></div><div class="brow"><div class="blab">VADS Cyberport/Open DC-JB2<div class="s">2 buildings · 0.5 ha lost</div></div><div class="btrack"><div class="bfill " style="width:14.0%"></div></div><div class="bval">14%</div></div><div class="brow"><div class="blab">KL Bangsar/Damansara<div class="s">13 buildings · 120 ha lost</div></div><div class="btrack"><div class="bfill " style="width:11.0%"></div></div><div class="bval">11%</div></div><div class="brow"><div class="blab">MaNaDr Kuching<div class="s">1 building · 0 ha lost</div></div><div class="btrack"><div class="bfill " style="width:1.2%"></div></div><div class="bval">0%</div></div><div class="axis"><div></div><div class="ticks"><span>0</span><span>% of 2000 tree cover lost, by cluster</span></div><div></div></div></div>
+<p class="sub">Across 16 clusters covering 68 of 71 measured buildings: <strong>about 1,537.5 hectares of tree cover gone
+since 2001 — an area-weighted 17.3% of what stood in 2000</strong>. This is an upper bound: some of the land was
+already oil palm estate. What it shows is the pattern: purpose-built campuses on forest or plantation land lose nearly
+everything inside their boundary (Google Elmina 100%, YTL Kulai 97%, Nilai/Labu 96%), while ones inside already-built
+towns lose little.</p>
+<div class="col" style="margin:18px 0 18px">
+ <h3 class="b">Four more things the rules cannot see</h3>
+ <ol>
+  <li><strong>Nobody said it in Parliament.</strong>
+   <span>1,309 Hansard files searched (2008–2026), 174 candidate matches, 171 substantively relevant — and not one
+   sitting discusses land clearing or deforestation in connection with data centres. That is not a search failure: no
+   individual facility is big enough to need a review, so no review ever reaches a legislator.</span></li>
+  <li><strong>Most of the money is still a promise.</strong>
+   <span>As of May 2026: RM280 billion pledged nationally, RM131 billion realised — 47%. (MITI's separate, later figure
+   of RM368.39 billion covers 60 approved projects in Peninsular Malaysia; the two measure different things.)</span></li>
+  <li><strong>The rules arrived four years late.</strong>
+   <span>The investment wave began in 2021. Every sector-specific instrument — the planning guidelines, the green code,
+   the national framework — dates from 2024–25. Most facilities now running were sited, approved and built before any
+   of them existed, and none of them closes the review gap.</span></li>
+  <li><strong>We cannot even count what is there.</strong>
+   <span>Of 71 data-centre buildings in our satellite dataset, only 49 could be included in the resource estimate
+   (about 1,881.6 MW and 16,482.4 GWh a year — around 10.6% of Peninsular Malaysia's estimated annual generation). Of
+   the 8 facilities with publicly disclosed power capacity, 7 could not be confidently located in the imagery even by
+   a trained reviewer. Power and water figures are not published anywhere: operators cite commercial confidentiality.</span></li>
+ </ol>
+</div>
+<div class="hh"><b>For scale</b>1,537.5 hectares is about 2,200 football fields of trees. That is what 68 data-centre buildings add up to — and what no environmental review in the country was ever asked to look at.</div>
+<div class="say"><b>Say it like this</b>The blind spot is not a missing rule, it is a threshold. Each data centre is too small to need an environmental review, so sixty of them together never get one: 1,537 hectares of tree cover gone, and not a single Parliament sitting has asked about it.</div>
+<p class="srcline">Source: Sinar Project / Global South Alliance, 2026 — local file — Policy Audit Report: Data Centre Environmental and Investment Governance in Malaysia · Sinar Project / Global South Alliance, 2026 (draft) — local file — Vintage Capital Heterogeneity, Aggregation Bias, and Hidden Natural Capital Loss</p>
+
+<h2><span class="num">07 // WHAT MALAYSIA CAN DO — THE TECH LEVERS</span>Six moves that are ours to make</h2>
+<p>Three research documents say what a middle-sized country can actually use: a <strong>taxonomy of 14 levers</strong>
+that middle powers have used on AI policy (spanning multilateral chairing, hosting, capacity-building, standards and
+direct Washington engagement); a <strong>policy audit</strong> of Malaysia's data-centre rules; and a
+<strong>market-shaping</strong> report on prizes, advance purchase commitments, and liability. Mapped onto Malaysia,
+this is the short list.</p>
+<div class="quad">
+ <div class="q"><div class="qi">Quadrant I · indirect, government-facing</div>
+  <div class="qt">Shape the forums and rules others have to work in.</div>
+  <div class="m">Chair a process, propose an alternative institution, use security alignment. Singapore chaired the UN
+  cyber-security working group 2021–25 and got the Global Mechanism.</div>
+  <div><span class="you">MALAYSIA</span>push an ASEAN data-centre assessment standard and host its secretariat</div></div>
+ <div class="q"><div class="qi">Quadrant II · direct, government-facing</div>
+  <div class="qt">Talk to the other government directly.</div>
+  <div class="m">Lobbying, executive-agency engagement, technology clauses inside trade agreements.</div>
+  <div><span class="you">MALAYSIA</span>the chip-licence line — a live channel since 19 Nov 2026</div></div>
+ <div class="q"><div class="qi">Quadrant III · indirect, private-sector-facing</div>
+  <div class="qt">Shape the environment firms and experts work in.</div>
+  <div class="m">Hosting (the UAE's MGX put $30bn into US data centres to be an "indispensable host"), framing the
+  vocabulary, capacity-building (Japan's ASEAN cyber training centre in Bangkok).</div>
+  <div><span class="you">MALAYSIA</span>host with conditions; publish a verified register; train the region</div></div>
+ <div class="q"><div class="qi">Quadrant IV · direct, private-sector-facing</div>
+  <div class="qt">Go straight to companies, universities and media.</div>
+  <div class="m">Think-tank and academic influence, expert networks, prestige.</div>
+  <div><span class="you">MALAYSIA</span>prizes and purchase commitments that pay companies to build it</div></div>
+</div>
+<p class="sub">Quadrant structure and the examples are from the middle-powers project summary (SPAR Fellowship, May
+2026), a three-layer taxonomy of 14 mechanisms drawn from evidence across 15 countries. "Conditionality is the
+mechanism that links investment to influence."</p>
+<div class="three" style="margin-top:16px">
+ <div class="col"><h3 class="b">1 · Price the licence in conditions</h3>
+  <p class="sub" style="margin:0">Water connection, grid connection and tax incentives are the leverage Malaysia
+  actually holds. Attach to each: published power and water bands per facility, and a pass of the corridor
+  assessment. No hoarding of capacity without a disclosure.</p></div>
+ <div class="col"><h3 class="b">2 · Publish a verified register</h3>
+  <p class="sub" style="margin:0">The 71-building satellite list is a working prototype of the register Malaysia
+  needs. Make it mandatory — coarse bands, not exact figures — as a condition of the incentive. No disclosure, no
+  water.</p></div>
+ <div class="col"><h3 class="b">3 · Pass the corridor trigger</h3>
+  <p class="sub" style="margin:0">A cluster of small parcels is assessed together once their combined footprint
+  crosses the threshold a single big project would face. The audit recommends exactly this — and finds the same hole
+  in Indonesia, which makes it a regional template, not a Malaysian patch.</p></div>
+ <div class="col"><h3 class="b">4 · Export the standard, train the region</h3>
+  <p class="sub" style="margin:0">Singapore chaired the UN cyber process; Japan funded a cyber training centre in
+  Bangkok for all 10 ASEAN states. Malaysia can host the ASEAN school on data-centre verification and cumulative
+  assessment — a lever already tested in the cyber sector.</p></div>
+ <div class="col"><h3 class="b">5 · Buy the safety you want</h3>
+  <p class="sub" style="margin:0">A prize for a job nobody funds (agent oversight) needs about <strong>US$1.6
+  million</strong> to give serious teams a 90% chance of solving it. An advance market commitment can pull a
+  verifiable chip (location lock, anti-aggregation, kill switch, metering). A small levy on AI capital spending could
+  pay evaluators — an independent fund, so nobody audits their own customers.</p></div>
+ <div class="col"><h3 class="b">6 · Use the chip-licence line</h3>
+  <p class="sub" style="margin:0">Since 19 November 2026 a US licence is needed to send or move advanced chips
+  <em>within</em> Malaysia. That licence list is a sightline into who is building what. Malaysia already asked the US
+  for the list of importers: attach verification and reporting conditions, the way the UAE traded alignment for chip
+  access (G42's divestment).</p></div>
+</div>
+<div class="say"><b>Say it like this</b>We have four levers and we have barely touched them: the water and grid connections we hand out, the licence line that now runs through Washington, the regional standard nobody has written yet, and the money that could pay companies for the safety nobody is paying for. Use the leverage we have before writing another rule.</div>
+<p class="srcline">Source: SPAR Fellowship / Astralis, May 2026 — local file — The Geopolitics of AI in Middle Powers: project summaries · Sinar Project / Global South Alliance, 2026 — local file — Policy Audit Report: Data Centre Environmental and Investment Governance in Malaysia · SPAR FA25 final report — local file — Market Incentives for Responsible AI: Final report · <a href="https://www.techradar.com/pro/a-chinese-reseller-is-pitching-nvidia-b300-servers-stored-in-malaysia-to-russian-buye" target="_blank">TechRadar, 1 Dec 2026 (rule effective 19 Nov 2026) — A Chinese reseller is pitching Nvidia B300 servers stored in Malaysia</a> · Sinar Project / Global South Alliance, 2026 (draft) — local file — Vintage Capital Heterogeneity, Aggregation Bias, and Hidden Natural Capital Loss</p>
+
+<h2><span class="num">08 // WHAT AI IS ACTUALLY GOOD FOR</span>A tool, not a saviour</h2>
+<p>The strongest Malaysian record in the same period is not a model: it is people and patrols. In Royal Belum,
+rangers went from <strong>12 in 2015 to 150</strong>, 240 snares were deactivated, snaring fell by over 90% in the
+area, and <strong>no active snare has been recorded since 2022</strong>.</p>
+<div class="two">
+ <div class="card" style="width:auto"><div class="chart-h">Royal Belum — rangers in the forest</div>
+   <div class="card"><div class="brow"><div class="blab">2015<div class="s">start of decade</div></div><div class="btrack"><div class="bfill soft" style="width:8.0%"></div></div><div class="bval">12</div></div><div class="brow"><div class="blab">2026<div class="s">now</div></div><div class="btrack"><div class="bfill ok" style="width:100.0%"></div></div><div class="bval">150</div></div><div class="axis"><div></div><div class="ticks"><span>0</span><span>rangers</span></div><div></div></div></div>
+ </div>
+ <div class="card" style="width:auto"><div class="chart-h">What a model can and cannot do</div>
+   <ul style="margin:0;padding-left:18px;font-size:13.6px;color:var(--grey);line-height:1.6">
+   <li><strong style="color:var(--ink)">Can</strong>: review the volume — camera-trap images, sound recordings, satellite passes — faster and cheaper than people.</li>
+   <li><strong style="color:var(--ink)">Cannot</strong>: remove the cause — land-use change, roads, logging, snares, demand for the products.</li>
+   <li><strong style="color:var(--ink)">Needs</strong>: the ranger in the picture. The tool serves the person who walks the forest, not a dashboard nobody uses.</li>
+   </ul>
+ </div>
+</div>
+<div class="say"><b>Say it like this</b>Belum is the proof of what works: 150 rangers up from 12, 240 snares taken out, zero active snares since 2022. AI&#x27;s job is to make those 150 people see more — not to replace them with a classifier.</div>
+<p class="srcline">Source: <a href="https://www.wwf.org.my/?35125/A-Decade-for-Tigers-Maybank-and-WWF-Malaysia-Launch-Run-for-Tigers-The-Long-Run" target="_blank">WWF-Malaysia, 2026 — A Decade for Tigers: Maybank and WWF-Malaysia Launch ‘Run for Tigers: The Long Run’</a></p>
+
+<h2><span class="num">09 // TIMELINE</span>What has already happened, so the panel is arguing about what is next</h2>
+<div class="tl">
+ <div class="row ok"><div class="d">OCT 2024</div><div class="t">PLANMalaysia issues planning guidelines for data centres; the MCMC green data centre technical code follows the same year.</div></div>
+ <div class="row ok"><div class="d">FEB 2025</div><div class="t">Data Centre Task Force set up — a multi-agency approval gate for data centre projects.</div></div>
+ <div class="row ok"><div class="d">22 JUL 2025</div><div class="t">National Data Centre Framework introduced (effective October).</div></div>
+ <div class="row ok"><div class="d">NOV 2025</div><div class="t">Johor stops approving Tier 1 and Tier 2 data centres; Tier 3–4 must sit in designated industrial zones and use reclaimed water.</div></div>
+ <div class="row ok"><div class="d">24 FEB 2026</div><div class="t">The Prime Minister tells the Dewan Rakyat new data centre applications <em>unrelated to AI</em> have been stopped.</div></div>
+ <div class="row ok"><div class="d">10 JUL 2026</div><div class="t">National AI Office issues a public consultation paper on the proposed AI Governance Bill.</div></div>
+ <div class="row"><div class="d">AUG 2026</div><div class="t">12.3 GW of data-centre demand approved (parliamentary reply, 20 Oct); 8.39 GW maximum demand projected for 2030.</div></div>
+ <div class="row"><div class="d">26–27 SEP 2026</div><div class="t">Foreign Minister Mohamad Hasan at the 81st UNGA: the Global South cannot simply be a destination for data centres.</div></div>
+ <div class="row"><div class="d">1 NOV 2026</div><div class="t">4 of 60 approved data centre projects are operational — 13 under construction, 43 at planning.</div></div>
+ <div class="row"><div class="d">19 NOV 2026</div><div class="t">US export rule in force: a licence is required to send or move advanced chips within Malaysia.</div></div>
+ <div class="row"><div class="d">2030</div><div class="t">Projected: data centres take 39.3 TWh a year — 21% of Peninsular Malaysia's electricity demand.</div></div>
+</div>
+<p class="srcline">Source: Sinar Project / Global South Alliance, 2026 — local file — Policy Audit Report: Data Centre Environmental and Investment Governance in Malaysia · <a href="https://www.ascentium.com/malaysia/guides/malaysia-data-centre-investment/" target="_blank">Ascentium, 2026 — Malaysia Data Centre Investment 2026: Guide for Foreign Investors</a> · <a href="https://www.rahmatlim.com/publication/articles/33265/national-ai-office-issues-public-consultation-paper-on-proposed-a" target="_blank">Rahmat Lim &amp; Partners, 29 Jul 2026 — National AI Office issues public consultation paper on proposed AI Governance Bill</a> · <a href="https://www.edgeprop.my/content/1918805/power-reckoning-has-malaysia%E2%80%99s-grid-promised-more-it-could-supply" target="_blank">EdgeProp, Oct 2026 — Power reckoning: Has Malaysia&#x27;s grid promised more than it could supply?</a> · <a href="https://theedgemalaysia.com/node/819487" target="_blank">The Edge Malaysia / Bernama, 27 Sep 2026 — Global South must have greater say in AI governance, says Mohamad Hasan</a> · <a href="https://www.techradar.com/pro/a-chinese-reseller-is-pitching-nvidia-b300-servers-stored-in-malaysia-to-russian-buye" target="_blank">TechRadar, 1 Dec 2026 (rule effective 19 Nov 2026) — A Chinese reseller is pitching Nvidia B300 servers stored in Malaysia</a> · <a href="https://www.nst.com.my/amp/news/regional/2026/12/1594459/rm368bil-data-centre-investments-only-4-projects-operational" target="_blank">NST, 7 Dec 2026 — RM368bil data centre investments, but only 4 projects operational</a> · <a href="https://technode.global/2026/12/09/malaysia-data-center-contracts-to-slow-as-power-us-curbs-tighten/" target="_blank">TechNode Global, 9 Dec 2026 — Malaysia data center contracts to slow as power, US curbs tighten</a></p>
+
+<h2><span class="num">10 // WHAT YOU CAN DO WITH THE TECH YOU ALREADY HAVE</span>Six things that need no new gadget</h2>
+<p>I am not going to tell you to switch off your lights. Your whole household uses about 4,573 kWh a year; one
+data-centre campus is a customer the size of a state's worth of homes. But four things you already own — a phone,
+a laptop, a vote and a voice — are real levers, and these are the exact ones.</p>
+<div class="three" style="margin-top:14px">
+ <div class="col"><h3 class="b">1 · Report what you see — it becomes the statistic</h3>
+  <p class="sub" style="margin:0 0 8px">The 2,361 road deaths and the 4,919 conflict reports in these charts started
+  as somebody's phone call. A dead animal on the road, an elephant at the edge of a village, a snare in the forest:
+  call <strong>Perhilitan's hotline, 1-800-88-5151</strong> (8am–6pm), or file an e-Aduan at wildlife.gov.my.
+  Every call becomes a number a minister has to answer.</p>
+  <p class="sub" style="margin:0"><a href="https://www.wildlife.gov.my/hotline/" target="_blank">wildlife.gov.my/hotline</a></p></div>
+ <div class="col"><h3 class="b">2 · Watch the trees yourself, from your laptop</h3>
+  <p class="sub" style="margin:0 0 8px">Global Forest Watch (now Global Nature Watch) is free. Draw a box around
+  your kampung, your river or your forest reserve and subscribe to deforestation alerts for it. It is the same data
+  our audit used to find <strong>1,537 hectares</strong> gone around data-centre corridors. When a clearing shows up
+  you have a dated satellite image, not an opinion.</p>
+  <p class="sub" style="margin:0"><a href="https://globalnaturewatch.org/help/use-gfw/monitor-forest-change/" target="_blank">globalnaturewatch.org — monitor forest change</a></p></div>
+ <div class="col"><h3 class="b">3 · Ask your MP one question — and create the record</h3>
+  <p class="sub" style="margin:0 0 8px">We searched <strong>1,309 Hansard files back to 2008</strong> and found no
+  sitting that mentions land clearing around data centres. One letter creates the paper trail that does not exist:
+  <em>“What environmental review was done for the data centres approved in my constituency, and what are their water
+  and power figures?”</em> Ask for the three things the audit recommends: a corridor-level assessment, facility
+  disclosure in coarse bands, and no incentive without disclosure.</p>
+  <p class="sub" style="margin:0">Search Hansard at <a href="https://www.parlimen.gov.my/" target="_blank">parlimen.gov.my</a></p></div>
+ <div class="col"><h3 class="b">4 · Write into the next consultation window</h3>
+  <p class="sub" style="margin:0 0 8px">The National AI Office opened public consultation on the AI Governance Bill
+  on 10 July 2026; that window is now <strong>closed</strong>, and the Bill is not tabled. The consultation page stays
+  up. When the next one opens, three paragraphs count — an official submission is read and counted in a way a social
+  media post is not.</p>
+  <p class="sub" style="margin:0"><a href="https://upc.mpc.gov.my/view-consultation/264" target="_blank">upc.mpc.gov.my — the consultation page</a></p></div>
+ <div class="col"><h3 class="b">5 · Run the model yourself — that is what sovereignty looks like</h3>
+  <p class="sub" style="margin:0 0 8px">You do not need a data centre to use AI. A small model runs on a laptop:
+  Malaysia's own <strong>MaLLaM</strong> (Mesolitica) and <strong>ILMU</strong> (YTL AI Labs) exist for exactly this,
+  and models can be run offline. For anything private — your IC, your bank details, your medical report — a model
+  on your own machine does not send it anywhere. That is the difference between being able to regulate and being
+  able to run.</p></div>
+ <div class="col"><h3 class="b">6 · Do not be the seam the scammers use</h3>
+  <p class="sub" style="margin:0 0 8px">Our own BankBench-MY test is exactly this: what a bank chatbot does when a
+  conversation changes register mid-chat — an OTP, a “transfer”, a link. So: never give an OTP or PIN in any chat
+  (no bank asks there); if a call or message rushes you, stop and call the number on the back of your card; use the
+  official app. The rules you carry matter more than the model you talk to.</p>
+  <p class="sub" style="margin:0"><a href="https://bankbench-sinar.pages.dev" target="_blank">bankbench-sinar.pages.dev</a></p></div>
+</div>
+<div class="say"><b>Say it like this</b>You cannot switch off a data centre from your phone. Six things you can actually do: report what you see to Perhilitan, watch the trees yourself on Global Forest Watch, ask your MP one question, write into the next consultation, run a Malaysian model on your own laptop — and never hand an OTP to any chatbot, including your bank&#x27;s.</div>
+<p class="srcline">Source: Sinar Project / Global South Alliance, 2026 — local file — Policy Audit Report: Data Centre Environmental and Investment Governance in Malaysia · <a href="https://www.wwf.org.my/?35125/A-Decade-for-Tigers-Maybank-and-WWF-Malaysia-Launch-Run-for-Tigers-The-Long-Run" target="_blank">WWF-Malaysia, 2026 — A Decade for Tigers: Maybank and WWF-Malaysia Launch ‘Run for Tigers: The Long Run’</a></p>
+
+<h2><span class="num">11 // SOURCES</span>Every number on this page, with the sentence it came from</h2>
+<table><thead><tr><th>Source</th><th>Page</th><th>Verbatim</th></tr></thead><tbody><tr><td><strong>NST, 7 Dec 2026</strong></td><td>RM368bil data centre investments, but only 4 projects operational<br><a href="https://www.nst.com.my/amp/news/regional/2026/12/1594459/rm368bil-data-centre-investments-only-4-projects-operational" target="_blank">https://www.nst.com.my/amp/news/regional/2026/12/1594459/rm368bil-data-centre-investments-only-4</a></td><td class="q">“Only four of the 60 data centre projects approved in Peninsular Malaysia since the government established its Data Centre Task Force in 2025 were operational as at Nov 1 ... four projects are operational, 13 under construction and 43 still at the planning stage.”</td></tr><tr><td><strong>EdgeProp, Oct 2026</strong></td><td>Power reckoning: Has Malaysia&#x27;s grid promised more than it could supply?<br><a href="https://www.edgeprop.my/content/1918805/power-reckoning-has-malaysia%E2%80%99s-grid-promised-more-it-could-supply" target="_blank">https://www.edgeprop.my/content/1918805/power-reckoning-has-malaysia%E2%80%99s-grid-promised-mor</a></td><td class="q">“12.3 gigawatts (GW) have been approved for data centres as of August, with maximum demand projected to hit 8.39GW by 2030 ... 51 data centre projects with 8.35GW of secured maximum demand as of June. Of that, 5.55GW was already connected, 2.21GW was under construction, and 0.49GW had a signed supply agreement ... only ”</td></tr><tr><td><strong>TechNode Global, 9 Dec 2026</strong></td><td>Malaysia data center contracts to slow as power, US curbs tighten<br><a href="https://technode.global/2026/12/09/malaysia-data-center-contracts-to-slow-as-power-us-curbs-tighten/" target="_blank">https://technode.global/2026/12/09/malaysia-data-center-contracts-to-slow-as-power-us-curbs-tigh</a></td><td class="q">“Electricity consumption by data centers more than doubled to 7.3 terawatt-hours (TWh) in the first nine months of 2026, accounting for 6.7 percent of TNB&#x27;s total electricity sales and about half of incremental demand. The government projects data center electricity consumption to reach 39.3TWh in 2030, representing 21 ”</td></tr><tr><td><strong>IEA, Energy and AI, 2025</strong></td><td>Energy demand from AI — World Energy Outlook Special Report<br><a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai" target="_blank">https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai</a></td><td class="q">“electricity consumption from data centres is estimated to amount to around 415 terawatt hours (TWh), or about 1.5% of global electricity consumption in 2024. It has grown at 12% per year over the last five years ... global electricity consumption for data centres is projected to double to reach around 945 TWh by 2030 i”</td></tr><tr><td><strong>The Star, 20 Nov 2026</strong></td><td>Data centres in Johor use 1.05% of treated water supply, says exco<br><a href="https://www.thestar.com.my/news/nation/2026/11/20/data-centres-in-johor-use-105-of-treated-water-supply-says-exco" target="_blank">https://www.thestar.com.my/news/nation/2026/11/20/data-centres-in-johor-use-105-of-treated-water</a></td><td class="q">“Treated water consumption by the 19 data centres currently operating in Johor stands at about 21.277 million litres per day (MLD), equivalent to 1.05% of the state&#x27;s total treated water output and 3.35% of industrial sector consumption.”</td></tr><tr><td><strong>OpenDC.my, 6 Oct 2026</strong></td><td>Where The Water Goes: What A Data Centre Actually Uses, In Litres<br><a href="https://www.opendc.my/where-the-water-goes-what-a-data-centre-actually-uses-in-litres/" target="_blank">https://www.opendc.my/where-the-water-goes-what-a-data-centre-actually-uses-in-litres/</a></td><td class="q">“Cooling a 100 megawatt data centre takes somewhere around 4.16 million litres of water a day. That is roughly what a town of ten thousand people gets through in the same twenty-four hours.”</td></tr><tr><td><strong>energy.co.my (Ember/Energy Institute data, 2025)</strong></td><td>Electricity in Malaysia: demand, generation and the three grids<br><a href="https://energy.co.my/malaysia/electricity/" target="_blank">https://energy.co.my/malaysia/electricity/</a></td><td class="q">“Coal 44.6% · Gas 33.8% · Hydro 17.5% · Solar 2.2% · Oil 1% · Bioenergy 0.9% (share of generation, 2025).”</td></tr><tr><td><strong>Global Forest Watch / Global Nature Watch, 2025 data</strong></td><td>Malaysia Deforestation Rates &amp; Statistics<br><a href="https://globalnaturewatch.org/dashboards/country/MYS/" target="_blank">https://globalnaturewatch.org/dashboards/country/MYS/</a></td><td class="q">“In 2020, Malaysia had 18 Mha of natural forest, extending over 55% of its land area. In 2025, it lost 100 kha of natural forest, equivalent to 70 Mt of CO₂ emissions.”</td></tr><tr><td><strong>WWF-Malaysia, 2026</strong></td><td>A Decade for Tigers: Maybank and WWF-Malaysia Launch ‘Run for Tigers: The Long Run’<br><a href="https://www.wwf.org.my/?35125/A-Decade-for-Tigers-Maybank-and-WWF-Malaysia-Launch-Run-for-Tigers-The-Long-Run" target="_blank">https://www.wwf.org.my/?35125/A-Decade-for-Tigers-Maybank-and-WWF-Malaysia-Launch-Run-for-Tigers</a></td><td class="q">“With fewer than 150 Malayan tigers estimated to remain in the wild ... 240 active snares deactivated, contributing to over 90% reduction in snaring activity in Royal Belum, with zero active snares recorded since 2022 ... 150 rangers deployed, up from 12 in 2015.”</td></tr><tr><td><strong>Focus Malaysia, 12 May 2025</strong></td><td>Over 2,300 wild animals killed on Malaysian roads since 2020: Nik Nazmi<br><a href="https://focusmalaysia.my/over-2300-wild-animals-killed-on-malaysian-roads-since-2020-nik-nazmi/" target="_blank">https://focusmalaysia.my/over-2300-wild-animals-killed-on-malaysian-roads-since-2020-nik-nazmi/</a></td><td class="q">“A TOTAL of 2,361 wild animals have died in road collisions across Malaysia from 2020 to the present ... Pahang recorded the highest number of wildlife road fatalities during the period, with 765 deaths, followed by Perak (478), Kelantan (224), Terengganu (201), and Negeri Sembilan (187) ... elephants recorded eight dea”</td></tr><tr><td><strong>NST, 25 Jul 2025</strong></td><td>25 elephants to be relocated under nationwide Perhilitan operation<br><a href="https://www.nst.com.my/news/nation/2025/07/1244583/25-elephants-to-be-relocated-under-nationwide-perhilitan-operation" target="_blank">https://www.nst.com.my/news/nation/2025/07/1244583/25-elephants-to-be-relocated-under-nationwide</a></td><td class="q">“From 2020 to 2024, Perhilitan recorded 4,919 human-elephant conflict incidents, resulting in losses estimated at RM39.4 million, mainly in Johor, Kelantan, Perak and Pahang.”</td></tr><tr><td><strong>Ascentium, 2026</strong></td><td>Malaysia Data Centre Investment 2026: Guide for Foreign Investors<br><a href="https://www.ascentium.com/malaysia/guides/malaysia-data-centre-investment/" target="_blank">https://www.ascentium.com/malaysia/guides/malaysia-data-centre-investment/</a></td><td class="q">“Since February 2026, the government has stopped approving new data centre applications unrelated to AI, Johor no longer approves Tier 1 and Tier 2 facilities ... November 2025: Johor stopped approving Tier 1 and Tier 2 data centres. Tier 3 and Tier 4 facilities are limited to designated industrial zones, must use recla”</td></tr><tr><td><strong>Rahmat Lim &amp; Partners, 29 Jul 2026</strong></td><td>National AI Office issues public consultation paper on proposed AI Governance Bill<br><a href="https://www.rahmatlim.com/publication/articles/33265/national-ai-office-issues-public-consultation-paper-on-proposed-a" target="_blank">https://www.rahmatlim.com/publication/articles/33265/national-ai-office-issues-public-consultati</a></td><td class="q">“On 10 July 2026, the National AI Office (&#x27;NAIO&#x27;) issued a public consultation paper on the proposed Artificial Intelligence (AI) Governance Bill.”</td></tr><tr><td><strong>The Edge Malaysia / Bernama, 27 Sep 2026</strong></td><td>Global South must have greater say in AI governance, says Mohamad Hasan<br><a href="https://theedgemalaysia.com/node/819487" target="_blank">https://theedgemalaysia.com/node/819487</a></td><td class="q">““The Global South cannot simply become a destination for data centres, while decisions about AI are made elsewhere,” he said in his national statement at the General Debate of the 81st United Nations General Assembly.”</td></tr><tr><td><strong>TechRadar, 1 Dec 2026 (rule effective 19 Nov 2026)</strong></td><td>A Chinese reseller is pitching Nvidia B300 servers stored in Malaysia<br><a href="https://www.techradar.com/pro/a-chinese-reseller-is-pitching-nvidia-b300-servers-stored-in-malaysia-to-russian-buye" target="_blank">https://www.techradar.com/pro/a-chinese-reseller-is-pitching-nvidia-b300-servers-stored-in-malay</a></td><td class="q">“A US rule effective November 19 requires licenses for advanced chips sent to or moved within Malaysia, Singapore, Thailand, Indonesia, and Brazil.”</td></tr><tr><td><strong>Olmack (2023 data)</strong></td><td>Energy in Malaysia: the market explained<br><a href="https://olmack.com/countries/malaysia/" target="_blank">https://olmack.com/countries/malaysia/</a></td><td class="q">“Household use. 4,573 kWh a year for a typical household. Figures for 2023.”</td></tr><tr><td><strong>DOSM, Census 2020</strong></td><td>Key findings, Population and Housing Census of Malaysia 2020<br><a href="https://www.dosm.gov.my/uploads/publications/20221018093340.pdf" target="_blank">https://www.dosm.gov.my/uploads/publications/20221018093340.pdf</a></td><td class="q">“Jumlah isi rumah pada Banci Malaysia 2020 adalah 8.2 juta ... menurun daripada 4.2 kepada 3.9 orang bagi tempoh satu dekade.”</td></tr><tr><td><strong>Sinar Project / Global South Alliance, 2026 — local file</strong></td><td>Policy Audit Report: Data Centre Environmental and Investment Governance in Malaysia<br><span class="sub">local file in ~/Downloads — not a public URL</span></td><td class="q">“No Malaysian jurisdiction with a satellite-confirmed data centre facility ... has a dedicated environmental-review category for data centres ... individual data centre parcels in Malaysia are typically 1 to 2 acres, well under these thresholds ... approximately 1,537.5 hectares of tree cover loss since 2001 ... As of t”</td></tr><tr><td><strong>Sinar Project / Global South Alliance, 2026 (draft) — local file</strong></td><td>Vintage Capital Heterogeneity, Aggregation Bias, and Hidden Natural Capital Loss<br><span class="sub">local file in ~/Downloads — not a public URL</span></td><td class="q">“the combined estimate for 49 included buildings (7 disclosed, 42 modelled) is approximately 1,881.6 MW of facility power ... and approximately 16,482.4 GWh of annual energy, around 10.6% of Peninsular Malaysia&#x27;s estimated annual grid generation ... seven of the eight facilities the original coefficient comparison relie”</td></tr><tr><td><strong>SPAR Fellowship / Astralis, May 2026 — local file</strong></td><td>The Geopolitics of AI in Middle Powers: project summaries<br><span class="sub">local file in ~/Downloads — not a public URL</span></td><td class="q">“It presents a three-layer taxonomy of 14 such mechanisms ... Conditionality is the mechanism that links investment to influence ... Singapore chaired the UN OEWG on ICT Security (2021–25) ... Japan funded the ASEAN-Japan Cybersecurity Capacity Building Centre (AJCCBC) in Bangkok (2018–present), training government offi”</td></tr><tr><td><strong>SPAR FA25 final report — local file</strong></td><td>Market Incentives for Responsible AI: Final report<br><span class="sub">local file in ~/Downloads — not a public URL</span></td><td class="q">“We examined three families of mechanisms: advance market commitments (AMCs), prize competitions, and liability/insurance ... An independent Safety Evaluation Fund (financed by small levies on AI capital expenditure or revenue) could pay auditors to avoid conflicts of interest ... Location Locking (GPS/Latency) ... Fixe”</td></tr></tbody></table>
+
+<div class="foot">Built 18 Dec 2026 from public sources plus four local research documents (the policy audit, the
+economic valuation paper, the middle-powers geopolitics summary and the SPAR FA25 market-incentives report — cited
+in sections 05–07 and listed in section 10). Figures marked "our arithmetic" are derived, not published.
+Household equivalents: 4,573 kWh a year per household (Olmack, 2023 data); 8.2 million households, 3.9 people each
+(Census 2020); 4.16 million litres a day serves a town of 10,000 (OpenDC).<br>
+ApheliaX light theme · paper #F5F2EB · one accent #1F3EA8</div>
+<p class="tagline">Build big · Think ahead · Root deep — <b>ApheliaX</b></p>
+</div></body></html>

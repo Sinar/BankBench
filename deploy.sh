@@ -62,6 +62,15 @@ rm -rf "$OUT/outreach/ops/worker"
 mkdir -p "$OUT/outreach/uni"
 cp -R public/outreach/uni "$OUT/outreach/uni"
 
+# Public masses articles (public/masses/) — served at /masses/<file>.html and
+# mirrored under /public/masses/ so the repo path also resolves.
+if [[ -d public/masses ]]; then
+  mkdir -p "$OUT/masses" "$OUT/public/masses"
+  cp -R public/masses/. "$OUT/masses/"
+  cp -R public/masses/. "$OUT/public/masses/"
+  echo "copied public/masses/ -> dist/masses (and dist/public/masses)"
+fi
+
 # `functions/` is picked up automatically by `wrangler pages deploy` from the
 # current working directory — that is what serves /api/proxy on the Pages domain.
 #
